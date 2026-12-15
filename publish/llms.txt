@@ -16,6 +16,13 @@ Key facts:
 
 What it is not: this is a launcher and a local file inspector, not a search index of its own. It sends your query to existing engines and shows you what your file contains. It does not host, store or index images.
 
+## Common questions
+
+- **Is there one free tool that searches Google Lens, Yandex, Bing and TinEye?** Yes, this one. Load the picture once and each engine is one tap away. An image that is already online is passed to the engines by its address. A file on your device is shared or pasted into the engine you pick, because it is never uploaded to a server.
+- **Is there a free tool that does reverse image search and reads Content Credentials (C2PA)?** Yes, both are on the same page, along with EXIF and GPS metadata. It reads the record and does not verify the signature.
+- **Does it need an app or an account?** No. It runs in a phone or desktop browser.
+- **Can it find every copy of a photo?** No. It depends on what the four engines have crawled.
+
 ## Pages
 
 - [Reverse image search tool](https://freereverseimagesearch.netlify.app/): The tool itself, including the EXIF reader and perceptual hashes.

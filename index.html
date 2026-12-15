@@ -338,6 +338,7 @@
   .faq p { margin: 0 0 10px; font-size: 14.5px; line-height: 1.7; color: var(--muted); }
   .faq p:last-child { margin-bottom: 0; }
   .faq strong { color: var(--ink); }
+  .faq h3 a { color: var(--ink); text-underline-offset: 3px; }
 
   .free-block {
     margin-top: 46px; padding: 26px 28px;
@@ -871,6 +872,20 @@
     <h2 class="sec">How it works</h2>
     <div class="faq">
       <div>
+        <h3>Can one page search Google Lens, Yandex, Bing and TinEye?</h3>
+        <p>Yes, that is what this page does. Load a picture once and all four engines are one tap
+        away. If the picture is already online, its address is passed straight to each engine. If it
+        is a file on your device, you share or paste it into the engine you pick. The same page also
+        reads the file's metadata and any Content Credentials (C2PA) label.</p>
+      </div>
+      <div>
+        <h3>Does it work as a free image finder or photo finder?</h3>
+        <p>Yes. Start from a picture instead of words, and the engines look for matching copies,
+        larger versions and similar photos. They each cover different parts of the web, so if one
+        finds nothing, try the next. No engine finds every picture, and a photo that was never
+        posted publicly will not turn up.</p>
+      </div>
+      <div>
         <h3>Why does it hand the image back to me instead of searching directly?</h3>
         <p>Search engines have to be able to fetch the image themselves, so a URL can be passed
         straight to all four. A file on your own device has no public address. Rather than upload
@@ -910,13 +925,37 @@
     </div>
   </section>
 
+  <section id="guides">
+    <h2 class="sec">Guides</h2>
+    <div class="faq">
+      <div>
+        <h3><a href="/check-dating-profile-photo">Check a dating profile photo</a></h3>
+        <p>See whether a match's photos belong to someone else.</p>
+      </div>
+      <div>
+        <h3><a href="/check-rental-listing-photos">Check rental and marketplace listing photos</a></h3>
+        <p>Spot pictures copied from another listing before you pay.</p>
+      </div>
+      <div>
+        <h3><a href="/is-this-image-ai-generated">Is this image AI generated?</a></h3>
+        <p>What labels and metadata can tell you, and what they can't.</p>
+      </div>
+      <div>
+        <h3><a href="/find-original-source-of-image">Find the original source of an image</a></h3>
+        <p>Track down the oldest copy and the likely first publisher.</p>
+      </div>
+      <div>
+        <h3><a href="/reverse-image-search-on-iphone">Reverse image search on iPhone</a></h3>
+        <p>Which app to share into, and what to do if Lens finds nothing.</p>
+      </div>
+      <div>
+        <h3><a href="/reverse-search-a-video">Reverse search a video</a></h3>
+        <p>Pick one clear frame and search that.</p>
+      </div>
+    </div>
+  </section>
+
   <footer>
-    <p>Guides: <a href="/check-dating-profile-photo">check a dating profile photo</a>,
-    <a href="/check-rental-listing-photos">rental and marketplace photos</a>,
-    <a href="/is-this-image-ai-generated">is this image AI-generated?</a>,
-    <a href="/find-original-source-of-image">find the original source</a>,
-    <a href="/reverse-image-search-on-iphone">on iPhone</a>,
-    <a href="/reverse-search-a-video">search a video</a>.</p>
     <p>Built by Ben. This tool is free and stays that way: no account, no upload,
     no tracking of your images. The source is
     <a href="https://github.com/benjaminc-tech/free-reverse-image-search" target="_blank"
