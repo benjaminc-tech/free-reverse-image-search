@@ -1427,10 +1427,11 @@
       byUrl: (u) => "https://yandex.com/images/search?rpt=imageview&url=" + encodeURIComponent(u),
       upload: "https://yandex.com/images/" },
     { name: "Bing Visual Search",
-      desc: "Shopping and stock photos.",
+      desc: "Shopping and stock photos. Click its camera button to paste.",
       phone: "Pushes its app. Request the desktop site.",
       byUrl: (u) => "https://www.bing.com/images/search?view=detailv2&iss=sbi&q=imgurl:" + encodeURIComponent(u),
-      upload: "https://www.bing.com/visualsearch" },
+      // /visualsearch now redirects to a Microsoft marketing page with no upload box.
+      upload: "https://www.bing.com/images" },
     { name: "TinEye",
       desc: "Exact matches, oldest first.",
       byUrl: (u) => "https://tineye.com/search?url=" + encodeURIComponent(u),
