@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Alternative to Reverse Image Search Apps</title>
+<meta name="description" content="Tired of reverse image search apps with subscriptions or ads? Use Google Lens, Yandex, Bing and TinEye free in your browser, from one page. No account needed.">
+<link rel="canonical" href="https://freereverseimagesearch.netlify.app/free-reverse-image-search-app-alternative">
+<meta name="theme-color" content="#0071e3">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://freereverseimagesearch.netlify.app/free-reverse-image-search-app-alternative">
+<meta property="og:title" content="Free Alternative to Reverse Image Search Apps">
+<meta property="og:description" content="Tired of reverse image search apps with subscriptions or ads? Use Google Lens, Yandex, Bing and TinEye free in your browser, from one page. No account needed.">
+<meta property="og:image" content="https://freereverseimagesearch.netlify.app/icon-192.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Free Alternative to Reverse Image Search Apps">
+<meta name="twitter:description" content="Tired of reverse image search apps with subscriptions or ads? Use Google Lens, Yandex, Bing and TinEye free in your browser, from one page. No account needed.">
+<meta name="twitter:image" content="https://freereverseimagesearch.netlify.app/icon-192.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Is reverse image search free without an app?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes. Google Lens, Yandex, Bing Visual Search and TinEye can all be used from a web browser without paying. TinEye is free for non-commercial use and limits how many searches you can run per day and per week."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why do some reverse image search apps charge?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Each app sets its own price, and we can't speak for them. Before you pay, check which engines the app searches. If they are Google Lens, Yandex, Bing and TinEye, you can use the same engines in a browser for free."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does this tool upload my photo?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. This tool never uploads your image. The engine you pick does receive it, because it needs the image to search. That engine's own privacy policy then applies."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Do I need to install anything on my phone?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Not for this tool. It runs in your phone's browser. To use Google Lens by sharing a photo, you need the Google app, which is free to download. Share to the Google app, not Chrome."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do I cancel an app subscription on an iPhone?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Open Settings, tap your name, then tap Subscriptions. Tap the subscription, then tap Cancel Subscription."
+      }
+    }
+  ]
+}
+</script>
+<script>
+  (function(){
+    try {
+      if (location.hash === '#internal') localStorage.setItem('ris_internal', '1');
+      if (location.hash === '#public') localStorage.removeItem('ris_internal');
+      window.__RIS_INTERNAL = localStorage.getItem('ris_internal') === '1';
+    } catch (e) {}
+  })();
+</script>
+<script>
+  !function(t,e){var o,n,p,r;e.__SV||(window.posthog=e,e._i=[],e.init=function(i,s,a){function g(t,e){var o=e.split(".");2==o.length&&(t=t[o[0]],e=o[1]);t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}}(p=t.createElement("script")).type="text/javascript",p.async=!0,p.src=s.api_host+"/static/array.js",(r=t.getElementsByTagName("script")[0]).parentNode.insertBefore(p,r);var u=e;for(void 0!==a?u=e[a]=[]:a="posthog",u.people=u.people||[],u.toString=function(t){var e="posthog";return"posthog"!==a&&(e+="."+a),t||(e+=" (stub)"),e},u.people.toString=function(){return u.toString(1)+".people (stub)"},o="capture identify alias people.set people.set_once set_config register register_once unregister opt_out_capturing has_opted_out_capturing opt_in_capturing reset isFeatureEnabled onFeatureFlags getFeatureFlag getFeatureFlagPayload reloadFeatureFlags group updateEarlyAccessFeatureEnrollment getEarlyAccessFeatures getActiveMatchingSurveys getSurveys getNextSurveyStep".split(" "),n=0;n<o.length;n++)g(u,o[n]);e._i.push([i,s,a])},e.__SV=1)}(document,window.posthog||[]);
+
+  // Strip the query string and hash off anything URL shaped before it leaves
+  // the browser. ?url= carries the image being searched.
+  function risScrub(props) {
+    // Every key ending in _url or _referrer, not a fixed list: posthog-js also merges
+    // session props such as $session_entry_url in before this runs.
+    // Nested too: $web_vitals carries the page URL inside $web_vitals_*_event objects.
+    (function scrub(o, depth) {
+      Object.keys(o).forEach(function (k) {
+        var v = o[k];
+        if (v && typeof v === "object" && depth < 3) { scrub(v, depth + 1); return; }
+        if (typeof v !== "string") return;
+        if (k !== "$pathname" && k !== "navigationURL" && !/(_url|_referrer|\$referrer)$/i.test(k)) return;
+        o[k] = v.split("?")[0].split("#")[0];
+      });
+    })(props, 0);
+    return props;
+  }
+
+  posthog.init('phc_C6ScWLnpP7LeHst7KxHdqyGAgUfC9n6eEE2fV9uM79yf', {
+    api_host: 'https://us.i.posthog.com',
+    person_profiles: 'identified_only',
+    autocapture: false,                 // would capture the URL input's contents
+    disable_session_recording: true,    // would record people's images
+    capture_pageleave: true,
+    sanitize_properties: risScrub
+  });
+  posthog.register({ site: 'freereverseimagesearch', page_type: 'task' });
+  if (window.__RIS_INTERNAL) posthog.opt_out_capturing();
+
+  // Small helper so the rest of the page never talks to posthog directly.
+  window.risTrack = function (name, props) {
+    try { if (window.posthog && posthog.capture) posthog.capture(name, props || {}); } catch (e) {}
+  };
+</script>
+<link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+  @font-face { font-family: "Inter"; src: url("/fonts/inter-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "Space Grotesk"; src: url("/fonts/space-grotesk-var.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+  @font-face { font-family: "JetBrains Mono"; src: url("/fonts/jetbrains-mono-var.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+  h1, h2, h3 { font-family: var(--display); }
+  :root {
+    --bg: #ffffff; --panel: #ffffff; --panel-2: #f5f5f7; --line: #d2d2d7;
+    --ink: #1d1d1f; --muted: #6e6e73; --edge: #d2d2d7;
+    --hero-ink: #006fdc; --g-blue: #006fde; --accent-soft: #f0f6ff;
+    --radius: 12px;
+    --ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+    --display: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #000000; --panel: #1d1d1f; --panel-2: #2c2c2e; --line: #38383c;
+      --ink: #f5f5f7; --muted: #a1a1a6; --edge: #38383c; --accent-soft: #16243f;
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--ink);
+    font: 17px/1.55 var(--ui); letter-spacing: -0.01em;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 28px 18px 80px; }
+  .crumb { font-size: 15px; margin: 0 0 22px; }
+  a { color: var(--g-blue); }
+  @media (prefers-color-scheme: dark) { a { color: #4da3ff; } }
+  .crumb a { color: var(--muted); text-decoration: none; font-weight: 600; }
+  h1 { font-size: clamp(28px, 6.5vw, 40px); font-weight: 600; letter-spacing: -0.028em; line-height: 1.12; margin: 0 0 14px; }
+  .answer { font-size: 18.5px; line-height: 1.55; margin: 0 0 22px; }
+  .cta {
+    display: inline-block; background: var(--hero-ink); color: #ffffff;
+    font-weight: 600; font-size: 18px; text-decoration: none;
+    padding: 15px 26px; border-radius: var(--radius);
+  }
+  .cta:hover, .cta:focus-visible { background: #0058b0; color: #ffffff; }
+  .cta-note { color: var(--muted); font-size: 14.5px; margin: 10px 0 0; }
+  h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 40px 0 12px; }
+  ol.steps { margin: 0; padding-left: 1.4em; }
+  ol.steps li { margin: 0 0 10px; padding-left: 4px; }
+  .cant { background: var(--panel-2); border: 1px solid var(--edge); border-radius: var(--radius); padding: 6px 20px; }
+  .cant ul { margin: 12px 0; padding-left: 1.2em; }
+  .cant li { margin: 0 0 8px; color: var(--ink); }
+  .faq > div { border-top: 1px solid var(--edge); padding: 16px 0 4px; }
+  .faq h3 { margin: 0 0 6px; font-size: 16.5px; font-weight: 650; letter-spacing: -0.012em; }
+  .faq p { margin: 0 0 10px; font-size: 16px; line-height: 1.65; color: var(--muted); }
+  .end { margin-top: 40px; padding: 22px; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--accent-soft); }
+  .end p { margin: 0 0 14px; }
+  .related { margin: 36px 0 0; padding: 0; list-style: none; }
+  .related li { margin: 0 0 8px; }
+  footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--edge); color: var(--muted); font-size: 15px; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <p class="crumb"><a href="/">Free Reverse Image Search</a></p>
+  <h1>A free alternative to reverse image search apps</h1>
+  <p class="answer">You do not need a paid app to reverse search an image. Google Lens, Yandex, Bing and TinEye can all be used free in a browser. This free tool puts the four of them on one page, one tap apart, with no subscription, no ads and no account.</p>
+  <a class="cta" href="/" data-cta="top">Open the free tool</a>
+  <p class="cta-note">This tool never uploads your image. The engine you pick does receive it, so it can search.</p>
+
+  <h2>What people complain about in these apps</h2>
+  <p>We checked 522 US App Store reviews of four reverse image search apps by keyword, posted from 2017 to November 2026. Of those, 339 gave one or two stars. Roughly 153 of the 339 mention payment or subscriptions, and roughly 149 mention ads.</p>
+  <p>These are approximate keyword counts, and one review can be in both groups. They cover four apps, not every app. Some reviewers also say that engines such as Yandex, Bing and TinEye used to be free inside an app and later moved behind a subscription.</p>
+
+  <h2>What the engines cost in a browser</h2>
+  <ul>
+    <li><strong>Google Lens:</strong> free. It works in most browsers on a computer. On a phone it is also in the Google app, which is free to download. That app sells optional extras, such as storage and AI plans.</li>
+    <li><strong>Yandex:</strong> free to search. You can upload a file, paste an image or enter an image address. In our December 2026 check, it showed matches without signing in.</li>
+    <li><strong>Bing Visual Search:</strong> free to search. You can upload a file, or paste an image or its address. Microsoft's help page lists no charge.</li>
+    <li><strong>TinEye:</strong> free for non-commercial use, up to 100 searches a day and 300 a week. A shared internet connection can reach the limit sooner.</li>
+  </ul>
+
+  <h2>Steps</h2>
+  <ol class="steps">
+    <li>Open the free tool in your browser. There is nothing to install.</li>
+    <li><strong>Image already online?</strong> Paste its address. The tool passes that address to each engine, and <strong>Search all four</strong> opens them together. Allow pop-ups if asked.</li>
+    <li><strong>Photo on your phone?</strong> Load it, tap <strong>Share image</strong> if your browser offers it, and choose the <strong>Google</strong> app, not Chrome. Only the Google app runs Lens from the share sheet.</li>
+    <li><strong>File on a computer, or another engine?</strong> Use <strong>Copy image to clipboard</strong>, open the engine and paste. If pasting does not work there, use that engine's own upload button.</li>
+    <li>If one engine finds nothing, try the next. They cover different parts of the web.</li>
+  </ol>
+
+  <h2>When a paid app or service may be worth it</h2>
+  <ul>
+    <li><strong>You search for work.</strong> TinEye's free search is for non-commercial use. It sells a paid version for business use.</li>
+    <li><strong>You want ongoing monitoring.</strong> This tool runs one search at a time when you ask. It will not watch for new copies. TinEye sells a tracking service that does.</li>
+    <li><strong>You want fewer steps.</strong> With a file on your device, this tool needs a share or a paste for each engine. If an app saves you enough time, paying for it can be reasonable.</li>
+  </ul>
+  <p>Before you start a trial, check the renewal price, the renewal date and which engines are included.</p>
+
+  <h2>What it can't do</h2>
+  <div class="cant">
+    <ul>
+      <li>It has no image index of its own. All matches come from the engine you pick.</li>
+      <li>It does not identify people by their face.</li>
+      <li>It does not detect AI images. It can read a label stored in the file, if there is one. A missing label proves nothing.</li>
+      <li>It can't guarantee a match. Engines only find what they have crawled, and a photo that was never public will not turn up.</li>
+      <li>It does not control the engines. They may show ads, set limits or change their rules, and they handle your image under their own policies. Microsoft, for example, says photos you provide may be used to improve Bing.</li>
+    </ul>
+  </div>
+
+  <h2>Questions</h2>
+  <div class="faq">
+    <div>
+      <h3>Is reverse image search free without an app?</h3>
+      <p>Yes. Google Lens, Yandex, Bing Visual Search and TinEye can all be used from a web browser without paying. TinEye is free for non-commercial use and limits how many searches you can run per day and per week.</p>
+    </div>
+    <div>
+      <h3>Why do some reverse image search apps charge?</h3>
+      <p>Each app sets its own price, and we can't speak for them. Before you pay, check which engines the app searches. If they are Google Lens, Yandex, Bing and TinEye, you can use the same engines in a browser for free.</p>
+    </div>
+    <div>
+      <h3>Does this tool upload my photo?</h3>
+      <p>No. This tool never uploads your image. The engine you pick does receive it, because it needs the image to search. That engine's own privacy policy then applies.</p>
+    </div>
+    <div>
+      <h3>Do I need to install anything on my phone?</h3>
+      <p>Not for this tool. It runs in your phone's browser. To use Google Lens by sharing a photo, you need the Google app, which is free to download. Share to the Google app, not Chrome.</p>
+    </div>
+    <div>
+      <h3>How do I cancel an app subscription on an iPhone?</h3>
+      <p>Open Settings, tap your name, then tap Subscriptions. Tap the subscription, then tap Cancel Subscription.</p>
+    </div>
+  </div>
+
+  <div class="end">
+    <p>Ready? The tool runs in your browser and your image stays on your device until you pick an engine.</p>
+    <a class="cta" href="/" data-cta="bottom">Open the free tool</a>
+  </div>
+
+  <h2>Related guides</h2>
+  <ul class="related">
+    <li><a href="/reverse-image-search-no-results">Reverse image search found no results?</a></li>
+    <li><a href="/reverse-image-search-on-iphone">Reverse image search on iPhone</a></li>
+    <li><a href="/">The reverse image search tool</a></li>
+  </ul>
+
+  <footer>
+    <p>Free Reverse Image Search is free, open source and runs in your browser.
+    <a href="/">Back to the tool</a>.</p>
+  </footer>
+</main>
+<script>
+  document.querySelectorAll('a[data-cta]').forEach(function (a) {
+    a.addEventListener('click', function () {
+      if (window.risTrack) risTrack('guide_cta', { where: a.getAttribute('data-cta') });
+    });
+  });
+</script>
+</body>
+</html>

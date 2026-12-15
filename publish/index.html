@@ -98,7 +98,7 @@
       capture_pageleave: true,
       sanitize_properties: risScrub
     });
-    posthog.register({ site: 'freereverseimagesearch', ui: 'v3' });
+    posthog.register({ site: 'freereverseimagesearch', ui: 'v4' });
     if (window.__RIS_INTERNAL) posthog.opt_out_capturing();
   }
 
@@ -403,7 +403,16 @@
   /* QR code found inside the loaded image. The decoded text is shown as
      text, never a link, so nobody is sent anywhere by accident. */
   .qr-note { margin: 16px 0 0; display: block; }
-  .fv-note { margin: 16px 0 0; display: block; }
+  .flag.fv-note { margin: 16px 0 0; display: block; }
+  .flag.fv-note[hidden] { display: none; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .outcome p:focus { outline: none; }
+  .flag.outcome { margin: 16px 0 0; display: block; background: var(--panel-2); }
+  .outcome p { margin: 0 0 10px; font-size: 15px; line-height: 1.5; color: var(--ink); }
+  .outcome p:last-child { margin-bottom: 0; }
+  .outcome .oc-q { font-weight: 600; }
+  .outcome .mode-pick { margin: 0 0 10px; }
+  .outcome .mode-pick:last-child { margin-bottom: 0; }
   .fv-note p { margin: 0 0 10px; font-size: 15px; color: var(--ink); }
   .fv-note .mode-pick button { font-size: 14px; }
   .qr-note code { display: block; margin: 6px 0 8px; padding: 6px 8px; overflow-wrap: anywhere; white-space: pre-wrap; }
@@ -741,7 +750,7 @@
 
   <div id="drop" role="button" tabindex="0" aria-label="Choose an image file">
     <h2>Drop an image here</h2>
-    <p>or click to choose &middot; or press <code>Ctrl</code>/<code>Cmd</code> + <code>V</code> to paste</p>
+    <p>or click to choose<span class="paste-hint"> &middot; or press <code>Ctrl</code>/<code>Cmd</code> + <code>V</code> to paste</span></p>
     <input type="file" id="file" accept="image/*">
   </div>
 
@@ -749,6 +758,7 @@
 
   <!-- Video frame grab: pick one frame out of a local video and search it as
        an image. The video is decoded by the browser inside this page. -->
+  <p class="vid-row"><button type="button" class="vid-pick" id="pasteBtn" hidden>Paste a copied image</button></p>
   <p class="vid-row"><button type="button" class="vid-pick" id="vidPick">Have a video? Pick a frame</button></p>
   <input type="file" id="vidFile" accept="video/*" hidden>
   <div class="vid-panel" id="vidPanel" hidden>
@@ -822,6 +832,7 @@
       <div class="result-top"><img id="preview" alt="Preview of the selected image"></div>
       <div id="engineNote" class="empty" style="padding:0 0 12px"></div>
       <div class="engines" id="engines"></div>
+      <p class="sr-only" id="ocStatus" role="status"></p>
       <div class="modes" id="modeBox">
         <p class="mode-q" id="modeQ">What are you checking?</p>
         <div class="mode-pick" id="modePick" role="group" aria-labelledby="modeQ"></div>
@@ -951,6 +962,14 @@
       <div>
         <h3><a href="/reverse-search-a-video">Reverse search a video</a></h3>
         <p>Pick one clear frame and search that.</p>
+      </div>
+      <div>
+        <h3><a href="/reverse-image-search-no-results">No results? What to try next</a></h3>
+        <p>Other engines, tighter crops and exact matches, in order.</p>
+      </div>
+      <div>
+        <h3><a href="/free-reverse-image-search-app-alternative">Free alternative to paid image search apps</a></h3>
+        <p>What you can do in a browser without a subscription.</p>
       </div>
     </div>
   </section>
@@ -1479,11 +1498,19 @@
       allBtn.addEventListener("click", () => {
         let opened = 0;
         for (const e of ENGINES) {
-          const w = window.open(e.byUrl(imageUrl), "_blank", "noopener");
-          if (w) opened++;
+          // With "noopener" window.open returns null even on success, so every
+          // tab looked blocked. Open a blank tab, cut the link back, then navigate.
+          const w = window.open("", "_blank");
+          if (!w) continue;
+          w.opener = null;
+          w.location.href = e.byUrl(imageUrl);
+          opened++;
+          [...box.querySelectorAll(".engine")].filter(a => a.querySelector(".name").textContent === e.name)
+            .forEach(a => a.classList.add("used"));
+          armOutcome(e.name);
         }
-        [...box.querySelectorAll(".engine")].forEach(a => a.classList.add("used"));
         risTrack("search_all", { opened, of: ENGINES.length, phone: ON_PHONE });
+        if (opened) ocLast = "all"; // not whichever tab happened to open last
         if (opened === 0) {
           toast("Your browser blocked the new tabs. Allow pop-ups for this page, or use the engine buttons below.");
         } else if (opened < ENGINES.length) {
@@ -1502,6 +1529,7 @@
         if (ON_PHONE && e.phone) a.append(el("span", { className: "phone-note", textContent: e.phone }));
         a.addEventListener("click", function () {
           a.classList.add("used");
+          armOutcome(e.name);
           risTrack("engine_click", { engine: e.name, mode: "url", check: checkMode, phone: ON_PHONE });
         });
         box.append(a);
@@ -1540,6 +1568,7 @@
         if (ON_PHONE && e.phone) a.append(el("span", { className: "phone-note", textContent: e.phone }));
         a.addEventListener("click", function () {
           a.classList.add("used");
+          armOutcome(e.name);
           risTrack("engine_click", { engine: e.name, mode: "upload", check: checkMode, phone: ON_PHONE });
         });
         box.append(a);
@@ -1871,7 +1900,9 @@
     if (!currentBlob) return;
     try {
       risTrack("share_click", { phone: ON_PHONE });
-      await navigator.share({ files: [asFile(currentBlob)] });
+      const started = Date.now(), shared = currentBlob;
+      await navigator.share({ files: [asFile(shared)] });
+      if (shared === currentBlob) outcomeAfterShare(started);
     } catch (err) {
       if (err && err.name !== "AbortError") toast("Sharing was not available.");
     }
@@ -1900,6 +1931,7 @@
     renderExif(exif, c2pa);
     renderHashes(img);
     modeCropAfterShow(exif, c2pa);
+    resetOutcome();
     $("results").classList.add("on");
     $("results").scrollIntoView({ behavior: "smooth", block: "start" });
   }
@@ -2141,6 +2173,7 @@
 
   function resetCrop() {
     if (!cropOriginal) return;
+    if (cropRect) resetOutcome(); // back to a different picture than the one just searched
     currentBlob = cropOriginal;
     cropRect = null;
     $("preview").src = currentObjUrl;
@@ -2284,10 +2317,152 @@
       $("preview").src = cropUrl;
       cropRect = { x: s.x, y: s.y, w: s.w, h: s.h, pw: sw, ph: sh };
       renderCropNote();
+      resetOutcome(); // a crop is a new search, so every engine is worth trying again
       risTrack("crop_apply", { phone: ON_PHONE });
       closeCrop(ui);
       toast("Cropped. Share, copy and download now use the crop.");
     }, type, 0.95);
+  }
+
+  // ------------------------------------------------- Did you find it?
+  // Most people try one engine and stop. When they come back from a search, ask
+  // whether it worked and, if not, offer the next thing to try. The answer, the
+  // engine name and a count go to analytics. Nothing about the image does.
+  const OUTCOME_AWAY_MS = 3000; // a shorter trip is a mis-tap, not a search
+  let ocArmed = false, ocLast = null, ocTried = new Set(), ocHiddenAt = 0, ocAway = null;
+
+  function armOutcome(name) {
+    ocArmed = true;
+    ocLast = name;
+    ocTried.add(name);
+  }
+
+  // The share sheet does not say which app was picked. On a phone this page tells
+  // people to pick the Google app, so count it as Lens when choosing what is next.
+  // Some browsers settle the share only after the person returns, so the trip away
+  // may already be over by the time this runs.
+  function outcomeAfterShare(started) {
+    ocArmed = true;
+    ocLast = "share";
+    if (ON_PHONE) ocTried.add("Google Lens");
+    if (!document.hidden && ocAway && ocAway.left >= started && ocAway.ms >= OUTCOME_AWAY_MS) askOutcome();
+  }
+
+  function closeOutcome() {
+    const b = $("outcome");
+    if (b) {
+      const hadFocus = b.contains(document.activeElement);
+      b.remove();
+      const first = hadFocus && $("engines").querySelector(".engine");
+      if (first) first.focus({ preventScroll: true });
+    }
+    $("ocStatus").textContent = "";
+    const fv = document.querySelector(".fv-note");
+    if (fv) fv.hidden = false;
+  }
+
+  function resetOutcome() {
+    ocArmed = false; ocLast = null; ocTried = new Set(); ocAway = null;
+    closeOutcome();
+  }
+
+  function ocButton(label, cls, fn) {
+    const b = el("button", { type: "button", textContent: label, className: cls });
+    b.addEventListener("click", fn);
+    return b;
+  }
+
+  function askOutcome() {
+    ocArmed = false;
+    closeOutcome();
+    const fv = document.querySelector(".fv-note");
+    if (fv) fv.hidden = true; // one question at a time
+    const box = el("div", { id: "outcome", className: "flag outcome" });
+    box.dataset.state = "ask";
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", "Did you find it?");
+    const row = el("div", { className: "mode-pick" });
+    [["Yes", "yes"], ["No", "no"], ["Skip", "skip"]].forEach(([label, key]) => {
+      const b = ocButton(label, "", () => answerOutcome(box, key));
+      b.dataset.outcome = key;
+      row.append(b);
+    });
+    box.append(el("p", { className: "oc-q", textContent: "Did you find it?" }), row);
+    $("engines").insertAdjacentElement("afterend", box);
+    // Announced, not focused: the person is coming back to wherever they were.
+    $("ocStatus").textContent = "Did you find it? Answer below the search engines.";
+  }
+
+  // The button that was just pressed is gone, so put focus on what replaced it.
+  function swapOutcome(box, kids) {
+    $("ocStatus").textContent = "";
+    box.replaceChildren(...kids);
+    kids[0].tabIndex = -1;
+    kids[0].focus({ preventScroll: true });
+  }
+
+  function answerOutcome(box, key) {
+    risTrack("search_outcome", { outcome: key, engine: ocLast, tried: ocTried.size, check: checkMode, phone: ON_PHONE });
+    if (key === "skip") { closeOutcome(); return; }
+    if (key === "yes") {
+      box.dataset.state = "done";
+      swapOutcome(box, [el("p", { textContent: "Good. Thanks for saying." })]);
+      setTimeout(() => { if (box.isConnected) closeOutcome(); }, 2500);
+      return;
+    }
+    const step = (s) => risTrack("outcome_step", { step: s, phone: ON_PHONE });
+    box.dataset.state = "next";
+    const kids = [el("p", { className: "oc-q", textContent: "Try this next" })];
+    if (ocTried.has("Google Lens") || ocLast === "share") {
+      kids.push(el("p", { textContent: "In Google Lens, look for \u201cExact matches\u201d. The first results are often only lookalikes." }));
+    }
+    const row = el("div", { className: "mode-pick" });
+    const next = [...$("engines").querySelectorAll(".engine")]
+      .find(a => !ocTried.has(a.querySelector(".name").textContent));
+    if (next) {
+      row.append(ocButton("Try " + next.querySelector(".name").textContent, "outcome-engine", () => { step("engine"); next.click(); }));
+    }
+    if (currentBlob) {
+      row.append(ocButton("Crop to the face or object", "outcome-crop", () => { step("crop"); openCrop(); }));
+    }
+    if (row.childElementCount) kids.push(row);
+    const more = el("p", { textContent: "No match proves nothing: many photos are not indexed. " });
+    const a = el("a", { href: "/reverse-image-search-no-results", target: "_blank", rel: "noopener", textContent: "More things to try" });
+    a.addEventListener("click", () => step("guide"));
+    more.append(a);
+    kids.push(more);
+    swapOutcome(box, kids);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) { ocHiddenAt = Date.now(); return; }
+    if (!ocHiddenAt) return;
+    ocAway = { left: ocHiddenAt, ms: Date.now() - ocHiddenAt };
+    ocHiddenAt = 0;
+    if (ocArmed && ocAway.ms >= OUTCOME_AWAY_MS) askOutcome();
+  });
+
+  async function pasteFromClipboard() {
+    let items;
+    try {
+      items = await navigator.clipboard.read();
+    } catch (err) {
+      risTrack("paste_button", { result: "blocked" });
+      toast("The browser did not allow pasting. Choose the photo instead.");
+      return;
+    }
+    try {
+      for (const item of items) {
+        const type = item.types.find(x => x.startsWith("image/"));
+        if (!type) continue;
+        const blob = await item.getType(type);
+        risTrack("paste_button", { result: "ok" });
+        handleFile(new File([blob], "pasted-image." + type.split("/")[1].replace("jpeg", "jpg"), { type }), "paste");
+        return;
+      }
+    } catch (err) { /* unreadable item, same as no image */ }
+    risTrack("paste_button", { result: "empty" });
+    toast("No image on the clipboard. Copy one first, then tap Paste.");
   }
 
   // ---------------------------------------------------------------- wiring
@@ -2299,6 +2474,12 @@
     const dp = $("drop").querySelector("p");
     if (dh) dh.textContent = "Choose a photo";
     if (dp) dp.textContent = "Tap to pick one from your camera roll, or take a new one";
+    // No Ctrl or Cmd key on a phone, so a copied image needs a button. The browser
+    // asks for permission itself, and the clipboard is only read on a tap.
+    if (navigator.clipboard && navigator.clipboard.read) {
+      $("pasteBtn").hidden = false;
+      $("pasteBtn").addEventListener("click", pasteFromClipboard);
+    }
   }
 
   const drop = $("drop");
@@ -2479,6 +2660,7 @@
       row.append(b);
     });
     note.append(row);
+    note.hidden = !!$("outcome"); // one question at a time; closeOutcome shows it
     const anchor = document.querySelector(".qr-note") || $("engines");
     anchor.insertAdjacentElement("afterend", note);
   };
