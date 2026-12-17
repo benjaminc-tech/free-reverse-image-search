@@ -11,7 +11,7 @@ does its work in your browser. That claim is the reason this repo exists: you ca
 file yourself and confirm there is no upload path, which is not something a hosted tool can
 offer you.
 
-![The tool with an image loaded: share, crop, copy and strip-metadata buttons above the four engine buttons](docs/screenshot.png)
+![The tool with an image loaded: a Search all four button above the Google Lens, Yandex, Bing and TinEye buttons](docs/screenshot.png)
 
 ## Use it for
 
@@ -21,6 +21,8 @@ offer you.
 - [Asking whether an image is AI generated](https://freereverseimagesearch.netlify.app/is-this-image-ai-generated), and what you can actually check
 - [Reverse searching on an iPhone](https://freereverseimagesearch.netlify.app/reverse-image-search-on-iphone)
 - [Reverse searching a video](https://freereverseimagesearch.netlify.app/reverse-search-a-video), by picking one frame
+- [What to do when a reverse image search finds nothing](https://freereverseimagesearch.netlify.app/reverse-image-search-no-results)
+- [A free alternative to reverse image search apps](https://freereverseimagesearch.netlify.app/free-reverse-image-search-app-alternative), with no subscription or ads
 
 ## What it does
 
