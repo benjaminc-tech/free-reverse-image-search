@@ -8,6 +8,16 @@ aHash/dHash/pHash. No server, nothing uploaded.
 - Deploy: copy files into `publish/` first, then
   `netlify deploy --prod --dir=publish`
 
+## GitHub Pages copy (2026-12-17)
+- Every push to main that touches `publish/` rebuilds a copy at
+  https://benjaminc-tech.github.io/free-reverse-image-search/ via
+  `.github/workflows/pages.yml`. `tools/build-pages.sh` rewrites root-relative
+  paths and the Netlify host into `_site/`; `publish/` is never modified.
+- A new root-relative path in JS (not an `href=`/`src=` attribute) needs a rule
+  in `tools/build-pages.sh`, or it breaks only on the copy. Run the script and
+  serve `_site` under `/free-reverse-image-search/` to check.
+- Both copies are self-canonical on purpose: Bing would not crawl netlify.app.
+
 ## Traps
 - There are THREE plain `<script>` blocks. A non-greedy regex grabs the first,
   a seven-line opt-out snippet, so the harness syntax check used to validate the
