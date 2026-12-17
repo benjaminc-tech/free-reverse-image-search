@@ -9,7 +9,7 @@
 <!-- Favicon: Marvel red plate, white lens, gold handle. Inlined as a data URI
      so index.html stays a single self-contained file. Source: favicon.svg -->
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect x='3.5' y='3.5' width='93' height='93' rx='24' fill='%230071e3' stroke='%23d2d2d7' stroke-width='7'/><path d='M56 54 L79 77' stroke='%23d2d2d7' stroke-width='19' stroke-linecap='round'/><path d='M57 55 L77 75' stroke='%23F0B323' stroke-width='11' stroke-linecap='round'/><circle cx='42' cy='40' r='25' fill='%23ffffff' stroke='%23d2d2d7' stroke-width='7'/></svg>">
-<meta name="theme-color" content="#0071e3">
+<meta name="theme-color" content="#1443a8">
 <link rel="canonical" href="https://freereverseimagesearch.netlify.app/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://freereverseimagesearch.netlify.app/">
@@ -98,7 +98,7 @@
       capture_pageleave: true,
       sanitize_properties: risScrub
     });
-    posthog.register({ site: 'freereverseimagesearch', ui: 'v4' });
+    posthog.register({ site: 'freereverseimagesearch', ui: 'v5' });
     if (window.__RIS_INTERNAL) posthog.opt_out_capturing();
   }
 
@@ -115,594 +115,489 @@
 <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   @font-face { font-family: "Inter"; src: url("/fonts/inter-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-  @font-face { font-family: "Space Grotesk"; src: url("/fonts/space-grotesk-var.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
   @font-face { font-family: "JetBrains Mono"; src: url("/fonts/jetbrains-mono-var.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
-  h1, h2, h3 { font-family: var(--display); }
-  /* Heavy blackwork: thick black rules, hard offset shadows, no blur.
-     Monospace throughout, matching the Mental Bank Ledger house style. */
+
+  /* The idea: a cyanotype contact sheet. One picture printed many times in
+     blue, and one frame ringed in orange grease pencil, because finding the one
+     print that matters is the job. Blue is the photograph. Orange is the pencil:
+     it marks the next thing to do and the things already done, nothing else. */
   :root {
-    --bg:      #ffffff;
+    color-scheme: light dark;
+    --bg:      #f3f6fb;
     --panel:   #ffffff;
-    --panel-2: #f5f5f7;
-    --line:    #d2d2d7;
-    --ink:     #1d1d1f;
-    --muted:   #6e6e73;
-    --faint:   #86868b;
-    --edge:    #d2d2d7;
-
-    /* Marvel: one hot red carried by heavy black inking.
-       --hero is for flat blocks, --hero-ink is the darker cut that carries
-       WHITE labels: button.primary and .claim-red sit on it. Measured 2026-09-17, white on the old #0077ed was 4.32:1, under the
-       4.5 floor, and the previous note here claimed 5.91:1 by comparing the
-       blue against white as TEXT. Contrast is symmetric, so that was the same
-       failing pair described backwards. #006fdc measures 4.88:1. */
-    --hero:     #0071e3;
-    --hero-ink: #006fdc;
-
-    --hero-deep: #0058b0;
-    --gold:      #F0B323;   /* comic gold, the other half of the Marvel pair */
-
-    /* The accent blue. Since ui v2 (2026-10-09) it is the outline on all four
-       engine cards: 4.85:1 against white, 3.47:1 against the dark panel, both
-       over the 3:1 floor for a control boundary. Carries WHITE text in .claim-blue. It used to
-       carry near-black at 4.08:1, and darkening a blue under DARK text only
-       makes it worse, so the ink flipped to white and the blue darkened with
-       it: #006fde measures 4.85:1. Elsewhere --g-blue is borders only. */
-    --g-blue:   #006fde;
-
-    --accent:  var(--g-blue);
-    --accent-soft: #f0f6ff;
-    --warn:    #b45309;
-    --warn-soft: #fef6dd;
-    --ok:      var(--hero);
-    --shadow:  0 4px 16px rgba(0,0,0,.08);
-    --shadow-sm: 0 1px 3px rgba(0,0,0,.07);
-    --radius:  12px;
+    --panel-2: #e4ebf6;
+    --line:    #c6d2e4;
+    --edge:    #c6d2e4;   /* decorative rules only */
+    --control: #6a7f9f;   /* outlines of things you can press or type in */
+    --ink:     #0b1a35;
+    --muted:   #495a76;
+    --link:    #1443a8;
+    --blue:    #1443a8;
+    --blue-hi: #1b52c8;
+    --blue-edge: #1443a8;
+    --film:    #0a2257;
+    --on-blue: #ffffff;
+    --on-blue-2: #cfdefb;
+    --pencil:  #ff7d45;
+    --pencil-ink: #0b1a35;
+    --pencil-edge: #b8481a;   /* orange alone is 2.3:1 on the light page */
+    --paper:   #ffffff;
+    --accent-soft: #dfe9fb;
+    --warn-soft: #ffe9dd;
+    --focus:   #1443a8;
+    /* six tones of the print */
+    --p0: #f4f8ff; --p1: #bcd2f9; --p2: #7fa6ef; --p3: #3d6dd0; --p4: #1b449f; --p5: #0a2257;
+    --radius:  6px;
     --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
     --ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
-    --display: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
-
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg:      #000000;
-      --panel:   #1d1d1f;
-      --panel-2: #2c2c2e;
-      --line:    #38383c;
-      --ink:     #f5f5f7;
-      --muted:   #a1a1a6;
-      --faint:   #86868b;
-      --edge:    #38383c;   /* the blackwork inverts: light rules on dark */
-      /* The color blocks keep their exact hue in both themes, the way a
-         printed comic panel does. Only the surfaces around them change. */
-      --accent:  var(--g-blue);
-      --accent-soft: #16243f;
-      --warn:    var(--panel-2);
-      --warn-soft: #2e2510;
-      --ok:      var(--hero);
+      --bg:      #0a101d;
+      --panel:   #131c2f;
+      --panel-2: #1a2640;
+      --line:    #2b3a58;
+      --edge:    #2b3a58;
+      --control: #6f84a8;
+      --ink:     #edf2fb;
+      --muted:   #a9b7d0;
+      --link:    #9dbdff;
+      --blue-edge: #5f8df0;
+      --paper:   #dfe9fb;
+      --accent-soft: #1a2c52;
+      --warn-soft: #3a2419;
+      --focus:   #ff7d45;
+      --pencil-edge: #ff7d45;
     }
   }
 
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; }
-
+  html { -webkit-text-size-adjust: 100%; }
   body {
-    background: var(--bg);
-    color: var(--ink);
-    font: 17px/1.47 var(--ui);
-    letter-spacing: -0.01em;
+    background: var(--bg); color: var(--ink);
+    font: 17px/1.5 var(--ui); letter-spacing: -0.011em;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
   }
+  a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .topnav :focus-visible, .hero :focus-visible, .strip :focus-visible { outline-color: var(--pencil); }
 
-  .wrap { max-width: 1050px; margin: 0 auto; padding: 40px 24px 110px; }
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+  @media (min-width: 900px) { .wrap { padding: 0 40px; } }
 
-  /* ---------------------------------------------------------- header */
-  header { margin-bottom: 0; }
-  /* Left over from the pre-restyle red masthead: there is no red plate now,
-     and the wordmark is plain type on the page ground. The accent word is 48px,
-     so its 3.62:1 clears the 3.0 floor WCAG uses for large text. */
-  h1 {
-    display: block;
-    margin: 0 0 14px;
-    padding: 0;
-    background: none; color: var(--ink);
-    border: 0;
-    box-shadow: none;
-    font-size: clamp(30px, 7.5vw, 48px); font-weight: 600; letter-spacing: -0.028em; line-height: 1.08;
-    text-transform: none;
+  /* ------------------------------------------------------------- frames */
+  .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .f { display: block; width: 100%; height: 100%; background: var(--p2); }
+  .f.neg  { --p0: #0a2257; --p1: #1b449f; --p2: #3d6dd0; --p3: #7fa6ef; --p4: #bcd2f9; --p5: #f4f8ff; }
+  .f.pale { --p0: #ffffff; --p1: #dfe9fd; --p2: #c0d4f9; --p3: #96b5f1; --p4: #6a93e4; --p5: #3d6dd0; }
+  .f.deep { --p0: #9dbdff; --p1: #4d7bdb; --p2: #2a57b8; --p3: #1b449f; --p4: #12337d; --p5: #071a45; }
+  /* The grease pencil ring. Stretched to whatever box it is marking. */
+  .loop { position: absolute; pointer-events: none; overflow: visible; }
+  .loop path {
+    fill: none; stroke: var(--pencil); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
   }
-  h1 .hot { color: var(--faint); }   /* second half of the headline, deliberately quieter */
-  .tagline { color: var(--muted); font-size: 17px; }
-  /* Claims strip: the pitch, four flat blocks, black text on color. */
-  .claims { display: flex; flex-wrap: wrap; gap: 10px; list-style: none; margin: 20px 0 0; padding: 0; }
-  .claim {
-    padding: 8px 14px;
-    background: var(--panel); color: var(--ink);
-    border: 1px solid var(--edge); border-radius: 10px;
-    box-shadow: var(--shadow-sm);
-    font-size: 14px; font-weight: 600;
-    text-transform: none; letter-spacing: -0.01em;
-  }
-  /* The full palette, one chip each. Re-measured 2026-09-17 after the blues
-     darkened: claim-red (white on --hero-ink) 4.88:1, claim-blue (white on
-     --g-blue) 4.85:1, claim-gold and claim-ink both well clear. The old note
-     here quoted 5.91, 10.21, 5.38 and 19.18, which described the retired red
-     palette and had been false since the restyle. */
-  .claim-red  { background: var(--hero-ink); color: #ffffff; }
-  .claim-gold { background: var(--panel-2);     color: var(--ink); border-color: var(--line); }
-  .claim-blue { background: var(--g-blue);   color: #ffffff; }
-  .claim-ink  { background: var(--panel-2);  color: var(--ink); border-color: var(--line); }
-
-  /* ------------------------------------------------------- hero visual
-     The page claims the image never leaves the device. This draws that claim
-     rather than asserting it again: the file sits inside a boundary marked as
-     your device, and only the outbound query crosses it. Built from shapes so
-     it costs no bytes, no request and no license, and it stays legible in both
-     themes because every color comes from a token. */
-  .hero-viz {
-    margin: 26px 0 0;
-    padding: 22px 0 18px;
-  }
-  /* The drawing is SVG, the words are HTML. SVG text scales with the viewBox,
-     so at phone width these labels would render around 6px and be unreadable,
-     and 73% of sessions are phones. Real HTML text stays at its own size, is
-     selectable, and reaches a screen reader as text. */
-  .hero-viz .vz-row { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
-  .hero-viz .vz-art { display: block; flex: 1 1 240px; width: 100%; max-width: 330px; height: auto; }
-  /* Stretched and spaced apart so each name lands level with the ray that
-     points at it. Even gaps alone left them drifting off their own dots. */
-  .hero-viz .vz-engines {
-    flex: 1 1 150px; list-style: none; margin: 0; padding: 4px 0; min-height: 0;
-    display: flex; flex-direction: column; justify-content: space-between;
-    align-self: stretch; gap: 8px;
-  }
-  .hero-viz .vz-engines li {
-    font-size: 14.5px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em;
-  }
-  @media (max-width: 560px) {
-    .hero-viz .vz-row { gap: 14px; }
-    .hero-viz .vz-engines { flex-direction: row; flex-wrap: wrap; gap: 8px 10px; }
-    .hero-viz .vz-engines li {
-      font-size: 14px; padding: 6px 11px;
-      background: var(--panel-2); border: 1px solid var(--edge); border-radius: 999px;
-    }
-  }
-  /* 10.5px counts as normal text, so these need 4.5:1. --faint measured 3.62:1
-     on the light panel and only passed because Chrome was in dark mode when it
-     was first checked. --muted is 5.07:1. Do not quieten these back to --faint. */
-  .hero-viz .vz-sub   { font: 500 10.5px var(--ui); letter-spacing: 0.02em; text-transform: uppercase; }
-  .hero-viz figcaption {
-    margin: 14px 2px 0; font-size: 14.5px; line-height: 1.6; color: var(--muted);
-  }
-  .hero-viz figcaption strong { color: var(--ink); font-weight: 600; }
-  /* The rays draw themselves once, left to right, so the eye follows the
-     direction the data actually travels. Purely decorative, so it is switched
-     off entirely when the viewer asks for less motion. */
   @media (prefers-reduced-motion: no-preference) {
-    .hero-viz .ray { stroke-dasharray: 190; stroke-dashoffset: 190; animation: vz-draw .9s ease-out forwards; }
-    .hero-viz .ray:nth-of-type(1) { animation-delay: .10s; }
-    .hero-viz .ray:nth-of-type(2) { animation-delay: .20s; }
-    .hero-viz .ray:nth-of-type(3) { animation-delay: .30s; }
-    .hero-viz .ray:nth-of-type(4) { animation-delay: .40s; }
-    .hero-viz .dot { opacity: 0; animation: vz-pop .35s ease-out forwards .95s; }
+    .draw path { animation: draw .9s cubic-bezier(.5,0,.2,1) .25s both; }
   }
-  @keyframes vz-draw { to { stroke-dashoffset: 0; } }
-  @keyframes vz-pop  { to { opacity: 1; } }
+  @keyframes draw { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(-10% -10% -10% -10%); } }
 
-  /* --------------------------------------------------- landing structure
-     Laid out the way a product page is: a sticky nav, a centred hero, a three
-     up stat row, then the work. One translation is deliberate. On a marketing
-     page the hero's centrepiece is a button; here the drop zone IS the button,
-     so it sits in the hero rather than below one. People arrive to do a job,
-     and the measured sessions are under four minutes. */
-  .topnav {
-    position: sticky; top: 0; z-index: 20;
-    background: var(--bg); border-bottom: 1px solid var(--edge);
-    margin: 0 -24px 0; padding: 0 24px;
+  /* ------------------------------------------------------------- header */
+  .topnav { position: sticky; top: 0; z-index: 20; background: var(--blue); color: var(--on-blue); }
+  .topnav .in { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; }
+  .topnav .brand {
+    display: inline-flex; align-items: center; gap: 9px;
+    color: var(--on-blue); text-decoration: none; white-space: nowrap;
+    font-weight: 750; font-size: 15px; letter-spacing: -0.02em; min-height: 44px;
   }
-  .topnav .in {
-    display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    padding: 13px 0;
-  }
-  .topnav .brand { font-weight: 700; font-size: 15px; letter-spacing: -0.02em; }
+  .topnav .brand svg { width: 25px; height: 22px; flex: none; overflow: visible; }
+  .topnav nav { display: flex; gap: 4px 22px; }
   .topnav nav a {
-    color: var(--muted); text-decoration: none; font-size: 14.5px;
-    font-weight: 600; margin-left: 17px; white-space: nowrap;
+    display: inline-flex; align-items: center; min-height: 44px;
+    color: var(--on-blue-2); text-decoration: none; white-space: nowrap;
+    font-size: 14.5px; font-weight: 550;
   }
-  .topnav nav a:hover { color: var(--ink); }
-  @media (max-width: 520px) { .topnav nav a { margin-left: 12px; font-size: 14px; } }
-  /* "How it works" wrapped onto two lines on phones. The source link is still
-     in the privacy caption and the footer, so it can go from the bar. */
+  .topnav nav a:hover { color: #fff; text-decoration: underline; }
+  @media (max-width: 520px) { .topnav .in { gap: 8px; } .topnav .brand { font-size: 14px; gap: 7px; } .topnav nav { gap: 12px; } .topnav nav a { font-size: 13.5px; } }
   @media (max-width: 440px) { .topnav nav a.src { display: none; } }
+  @media (max-width: 385px) { .topnav nav a.eng { display: none; } }
 
-  .hero { text-align: center; padding: 42px 0 34px; }
-  /* The nav is sticky, so an anchor jump would otherwise land the heading
-     underneath it. Clear its height plus a little breathing room. */
-  #how, #enginesIntro, #results { scroll-margin-top: 68px; }
-  .hero h1 { margin: 0 auto 16px; max-width: 17ch; text-wrap: balance; }
-  .hero .tagline { margin: 0 auto; max-width: 54ch; font-size: 17.5px; }
+  /* Section headings: big, plain, left. No rule, no chip. */
+  h1, h2, h3 { font-family: var(--ui); }
+  h2 { font-weight: 800; letter-spacing: -0.038em; line-height: 1.04; }
 
-  .statrow {
-    display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
-    margin: 30px 0 0; padding: 0; list-style: none;
+  /* -------------------------------------------------------- questions */
+  .faq details { border-top: 1px solid var(--edge); }
+  .faq details:last-child { border-bottom: 1px solid var(--edge); }
+  .faq summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    min-height: 60px; padding: 14px 0; cursor: pointer; list-style: none;
   }
-  @media (max-width: 520px) { .statrow { grid-template-columns: 1fr; } }
-  /* Plain figures, not boxes: as bordered tiles they looked like buttons. */
-  .statrow li { padding: 6px 14px; text-align: center; }
-  .statrow b { display: block; font-size: 25px; letter-spacing: -0.03em; line-height: 1.15; }
-  .statrow span { color: var(--muted); font-size: 13.5px; font-weight: 600; }
-
-  .faq { display: grid; gap: 13px; margin-top: 16px; }
-  .faq > div { border-top: 1px solid var(--edge); padding: 18px 0 4px; }
-  .faq h3 { margin: 0 0 6px; font-size: 15.5px; font-weight: 650; letter-spacing: -0.012em; }
-  .faq p { margin: 0 0 10px; font-size: 14.5px; line-height: 1.7; color: var(--muted); }
-  .faq p:last-child { margin-bottom: 0; }
-  .faq strong { color: var(--ink); }
-  .faq h3 a { color: var(--ink); text-underline-offset: 3px; }
-
-  .free-block {
-    margin-top: 46px; padding: 26px 28px;
-    background: var(--panel);
-    border: 1px solid var(--edge); border-radius: 15px;
-    box-shadow: var(--shadow);
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: ""; flex: none; width: 13px; height: 13px;
+    background:
+      linear-gradient(var(--ink), var(--ink)) center / 13px 2px no-repeat,
+      linear-gradient(var(--ink), var(--ink)) center / 2px 13px no-repeat;
   }
-  .free-block h2 {
-    margin: 0 0 14px; font-size: 21px; font-weight: 600;
-    text-transform: none; letter-spacing: -0.01em;
-  }
-  .free-block p { margin: 0 0 13px; font-size: 14.5px; line-height: 1.7; color: var(--muted); }
-  .free-block p:last-child { margin-bottom: 0; }
-  .free-block strong { color: var(--ink); }
+  .faq details[open] summary::after { background: linear-gradient(var(--ink), var(--ink)) center / 13px 2px no-repeat; }
+  .faq summary:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .faq h3 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.3; }
+  .faq p { margin: 0; padding: 0 34px 22px 0; max-width: 64ch; color: var(--muted); font-size: 16.5px; line-height: 1.6; }
+  .faq strong { color: var(--ink); font-weight: 650; }
 
-  /* ---------------------------------------------------------- input */
+  /* --------------------------------------------------------------- hero */
+  .hero { background: var(--blue); color: var(--on-blue); padding: 14px 0 34px; }
+  .hero h1 {
+    margin: 0 0 12px -0.04em;
+    font-size: clamp(42px, 12.6vw, 60px); font-weight: 850; letter-spacing: -0.058em; line-height: .92;
+  }
+  .hero h1 span { display: block; }
+  .tagline { margin: 0 0 18px; max-width: 34em; color: var(--on-blue-2); font-size: 16.5px; line-height: 1.42; text-wrap: pretty; }
+  .hero a { color: #fff; }
+
+  /* The picker is the contact sheet: prints all round, one empty frame in the
+     middle with the pencil ring on it. The whole sheet is the button. */
   #drop {
-    border: 1.5px dashed var(--edge);
-    border-radius: var(--radius);
-    background: var(--panel-2);
-    box-shadow: var(--shadow);
-    padding: 53px 29px;
-    text-align: center;
-    cursor: pointer;
-    transition: transform .08s, box-shadow .08s, background .12s;
+    position: relative; display: grid; gap: 6px; padding: 6px;
+    grid-template-columns: repeat(4, 1fr);
+    background: var(--film); cursor: pointer;
   }
-  #drop:hover { background: var(--accent-soft); }
-  #drop:active, #drop.hot {
-    transform: none;
-    border-color: var(--accent);
-    background: var(--accent-soft);
-    border-style: solid;
+  #drop .f { aspect-ratio: 4 / 3; }
+  #drop .x { display: none; }
+  #drop .slot {
+    position: relative; z-index: 1; grid-column: 1 / -1;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+    min-height: 168px; padding: 24px 20px;
+    background: var(--paper); color: #0b1a35; text-align: center;
   }
+  #drop .loop { inset: -7px -5px; width: calc(100% + 10px); height: calc(100% + 14px); }
   #drop h2 {
-    margin: 0 0 7px;
-    font-size: 20px; font-weight: 600;
-    text-transform: none; letter-spacing: -0.01em;
+    margin: 0; padding: 16px 26px;
+    background: var(--pencil); color: var(--pencil-ink); border: 1.5px solid #b8481a; border-radius: var(--radius);
+    font-size: 20px; font-weight: 750; letter-spacing: -0.025em; line-height: 1.15;
   }
-  #drop p { margin: 0; color: var(--muted); font-size: 16px; }
+  #drop p { margin: 0; max-width: 30ch; color: #3b4b68; font-size: 15px; line-height: 1.5; text-wrap: balance; }
+  #drop:hover h2 { background: #ff9061; }
+  #drop.hot .slot { background: #ffe0d1; }
+  #drop:active h2 { transform: scale(.98); }
   #file { display: none; }
+  #drop code { background: transparent; border-color: #6a7f9f; color: inherit; }
 
-  .trust { margin: 12px 0 0; text-align: center; color: var(--muted); font-size: 14px; }
-
-  /* Video frame grab. A quiet text button, so the photo path stays the
-     obvious one; the panel only appears once a video is chosen. */
-  .vid-row { margin: 6px 0 0; text-align: center; }
+  .trust { margin: 14px 0 0; color: #fff; font-size: 15px; font-weight: 600; }
+  .vid-row { margin: 0; }
+  .vid-row:has(> [hidden]) { display: none; }
+  .under { display: flex; flex-wrap: wrap; gap: 0 22px; }
   button.vid-pick {
-    background: none; border: 0; box-shadow: none; padding: 6px 8px;
-    color: var(--ink); font-size: 14.5px; font-weight: 600;
-    text-decoration: underline; text-underline-offset: 3px;
+    min-height: 44px; padding: 8px 0; background: none; border: 0;
+    color: #fff; font-size: 15px; font-weight: 550;
+    text-decoration: underline; text-underline-offset: 4px; text-decoration-color: var(--p2);
   }
-  .vid-panel { margin: 14px 0 0; padding: 14px; background: var(--panel-2); border: 1px solid var(--edge); border-radius: var(--radius); }
-  .vid-panel[hidden] { display: none; }
-  .vid-panel video { display: block; width: 100%; max-height: 300px; background: #000; border-radius: 9px; }
-  .vid-ctl { display: flex; align-items: center; gap: 12px; margin: 12px 0 0; }
-  .vid-ctl input[type=range] { flex: 1; min-width: 0; accent-color: var(--accent); }
-  .vid-time { font: 500 14px var(--mono); color: var(--ink); white-space: nowrap; }
-  .vid-btns { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 0; }
-  .vid-btns button { padding: 12px 18px; font-size: 16px; }
-  .vid-note { margin: 10px 0 0; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  button.vid-pick:hover { background: none; text-decoration-color: #fff; }
 
-  /* QR code found inside the loaded image. The decoded text is shown as
-     text, never a link, so nobody is sent anywhere by accident. */
-  .qr-note { margin: 16px 0 0; display: block; }
-  .flag.fv-note { margin: 16px 0 0; display: block; }
-  .flag.fv-note[hidden] { display: none; }
-  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .outcome p:focus { outline: none; }
-  .flag.outcome { margin: 16px 0 0; display: block; background: var(--panel-2); }
-  .outcome p { margin: 0 0 10px; font-size: 15px; line-height: 1.5; color: var(--ink); }
-  .outcome p:last-child { margin-bottom: 0; }
-  .outcome .oc-q { font-weight: 600; }
-  .outcome .mode-pick { margin: 0 0 10px; }
-  .outcome .mode-pick:last-child { margin-bottom: 0; }
-  .fv-note p { margin: 0 0 10px; font-size: 15px; color: var(--ink); }
-  .fv-note .mode-pick button { font-size: 14px; }
-  .qr-note code { display: block; margin: 6px 0 8px; padding: 6px 8px; overflow-wrap: anywhere; white-space: pre-wrap; }
-  .qr-note p { margin: 0; font-size: 15px; color: var(--ink); }
-
-  .or {
-    display: flex; align-items: center; gap: 19px;
-    /* --faint (#86868b) measured 3.62:1 on the page ground at 15px, under the
-       4.5 floor for normal text. --muted is the same family and clears it. */
-    margin: 27px 0; color: var(--muted);
-    font-size: 15px; font-weight: 500;
-    text-transform: none; letter-spacing: -0.01em;
-  }
-  .or::before, .or::after { content: ""; flex: 1; height: 1px; background: var(--edge); opacity: .25; }
-
-  .url-row { display: flex; gap: 13px; }
+  .or { margin: 12px 0 8px; color: var(--on-blue-2); font-size: 15px; font-weight: 550; }
+  .url-row { display: flex; }
   .url-row input {
-    flex: 1; min-width: 0;
-    padding: 16px 19px;
-    font: 19px var(--mono);
-    color: var(--ink); background: var(--panel);
-    border: 1px solid var(--edge);
-    border-radius: 13px;
-    box-shadow: var(--shadow-sm);
+    flex: 1; min-width: 0; min-height: 52px; padding: 12px 15px;
+    font: 16px var(--mono); letter-spacing: -0.03em;
+    color: #0b1a35; background: var(--paper);
+    border: 0; border-radius: var(--radius) 0 0 var(--radius);
   }
-  .url-row input::placeholder { color: var(--faint); }
-  .url-row input:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px var(--accent-soft);
+  .url-row input::placeholder { color: #52627e; opacity: 1; }
+  .url-row button.primary { border-radius: 0 var(--radius) var(--radius) 0; border-color: var(--p2); background: var(--film); color: #fff; }
+  .url-row button.primary:hover { background: #061a45; }
+
+  .statrow { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: 14px; margin: 28px 0 0; padding: 0; list-style: none; }
+  .statrow b { display: block; font-size: 30px; font-weight: 800; letter-spacing: -0.05em; line-height: 1.05; }
+  .statrow span { color: var(--on-blue-2); font-size: 13.5px; line-height: 1.3; }
+
+  @media (min-width: 900px) {
+    .hero { padding: 34px 0 60px; }
+    .hero .wrap {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.24fr); column-gap: 52px;
+      grid-template-rows: auto 1fr auto auto;
+      grid-template-areas: "head pick" "stat pick" "or pick" "url pick" ". under";
+    }
+    .hero .head { grid-area: head; }
+    .hero .statrow { grid-area: stat; margin: 14px 0 30px; justify-content: start; gap: 34px; align-self: start; }
+    .hero .or { grid-area: or; margin: 0 0 10px; }
+    .hero .url-row { grid-area: url; }
+    .hero .pickcol { grid-area: pick; display: grid; min-height: 540px; }
+    .hero .undercol { grid-area: under; }
+    .hero h1 { font-size: clamp(76px, 8.1vw, 116px); line-height: .86; margin-bottom: 26px; }
+    .hero h1 span { display: inline; }
+    .tagline { font-size: 19px; max-width: 25em; margin-bottom: 22px; }
+    #drop { grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(4, 1fr); gap: 8px; padding: 8px; }
+    #drop .f { aspect-ratio: auto; height: 100%; min-height: 0; }
+    #drop .x { display: block; }
+    #drop .slot { grid-column: 2 / 5; grid-row: 2 / 4; padding: 24px; gap: 14px; }
+    #drop .loop { inset: -13px -12px; width: calc(100% + 24px); height: calc(100% + 26px); }
+    #drop .loop path { stroke-width: 7; }
+    #drop h2 { font-size: 26px; padding: 22px 32px; }
+    .undercol { margin-top: 12px; } .trust { margin: 0; }
+    .undercol { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .undercol .vid-panel { flex: 1 1 100%; }
+    .undercol { flex-wrap: wrap; }
   }
 
+  /* ------------------------------------------------------------ video */
+  .vid-panel { margin: 10px 0 0; padding: 12px; background: var(--panel); color: var(--ink); border-radius: var(--radius); }
+  .vid-panel[hidden] { display: none; }
+  .vid-panel video { display: block; width: 100%; max-height: 300px; background: #000; }
+  .vid-ctl { display: flex; align-items: center; gap: 12px; margin: 12px 0 0; }
+  .vid-ctl input[type=range] { flex: 1; min-width: 0; min-height: 44px; accent-color: var(--blue-hi); }
+  .vid-time { font: 500 14px var(--mono); white-space: nowrap; }
+  .vid-btns { display: flex; flex-wrap: wrap; gap: 10px; margin: 8px 0 0; }
+  .vid-note { margin: 10px 0 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+
+  /* ---------------------------------------------------------- buttons */
   button {
-    font: 500 17px var(--ui);
-    text-transform: none; letter-spacing: -0.01em;
-    cursor: pointer;
+    font: 600 16px/1.2 var(--ui); letter-spacing: -0.015em; cursor: pointer;
+    min-height: 48px; padding: 12px 20px;
     color: var(--ink); background: var(--panel);
-    border: 1px solid var(--edge);
-    border-radius: 13px;
-    box-shadow: var(--shadow-sm);
-    padding: 16px 24px;
-    transition: transform .08s, box-shadow .08s;
+    border: 1.5px solid var(--control); border-radius: var(--radius);
   }
-  button:hover { filter: brightness(1.06); box-shadow: 0 2px 8px rgba(0,0,0,.10); }
-  button:active { transform: scale(0.98); box-shadow: none; }
-  /* --hero-ink is a blue now, not the old Marvel red, cut dark enough that
-     white labels sit at 4.88:1 on it. */
-  button.primary { background: var(--hero-ink); color: #fff; border-color: var(--edge); }
-  button:disabled { opacity: .45; cursor: not-allowed; transform: none; box-shadow: var(--shadow-sm); }
+  button:hover { background: var(--panel-2); }
+  button:active { transform: scale(.98); }
+  button.primary { background: var(--pencil); border-color: var(--pencil-edge); color: var(--pencil-ink); font-weight: 700; }
+  button.primary:hover { background: #ff9061; }
+  button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
 
   /* ---------------------------------------------------------- results */
-  #results { display: none; margin-top: 45px; }
+  #results { display: none; padding: 18px 0 20px; }
   #results.on { display: block; }
+  #how, #enginesIntro, #guides { scroll-margin-top: 52px; }
+  #results { scroll-margin-top: 48px; }
+  #results h2.sec { margin: 0 0 14px; font-size: 24px; }
+  #results section + section { margin-top: 44px; padding-top: 22px; border-top: 1px solid var(--edge); }
 
-  section { margin-bottom: 37px; }
-  h2.sec {
-    display: flex; align-items: center; gap: 12px;
-    margin: 0 0 16px;
-    font-size: 15px; font-weight: 600;
-    text-transform: none; letter-spacing: -0.01em;
-    color: var(--ink);
-    padding-bottom: 8px;
-    border-bottom: 3px solid var(--edge);
-  }
-  /* A color chip per section, walking the quartet in order. */
-  h2.sec::before {
-    content: ""; flex: none;
-    width: 17px; height: 17px;
-    border: 1px solid var(--edge); border-radius: 4px;
-    background: var(--chip, var(--hero));
-  }
-  #results section:nth-of-type(odd)  h2.sec { --chip: var(--hero); }
-  #results section:nth-of-type(even) h2.sec { --chip: var(--ink); }
-
-  /* Results sections separate on whitespace and their heading rule rather than
-     a box each. Transparent, so text sits on the page ground, which is the same
-     white as the old panel in light mode and darker (higher contrast) in dark. */
-  .card { overflow: hidden; }
-  .card .empty, .card .hash-help { padding-left: 0; padding-right: 0; }
-  .card th, .card td { padding-left: 0; }
-
-  /* The thumbnail is a confirmation, not the content: kept short so the engine
-     buttons land on the first phone screen after a load. At full width a
-     portrait photo ran ~500px tall and pushed every button below the fold. */
-  .result-top { margin: 0 0 14px; }
+  /* Photo and instructions side by side, then actions, then the engines, so all
+     four engines stay on the first phone screen after a load. */
+  .look { display: grid; grid-template-columns: 116px minmax(0, 1fr); column-gap: 14px; }
+  .look > * { grid-column: 1 / -1; min-width: 0; }
+  .look > .result-top { grid-column: 1; margin: 0 0 12px; }
+  .look > #engineNote { grid-column: 2; }
   #preview {
-    display: block;
-    width: auto; max-width: 100%; max-height: 180px;
-    object-fit: contain;
-    border: 1px solid var(--edge);
-    border-radius: 11px;
-    background-color: var(--panel-2);
-    background-image:
-      linear-gradient(45deg, rgba(128,128,128,.2) 25%, transparent 25%),
-      linear-gradient(-45deg, rgba(128,128,128,.2) 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, rgba(128,128,128,.2) 75%),
-      linear-gradient(-45deg, transparent 75%, rgba(128,128,128,.2) 75%);
-    background-size: 21px 21px;
-    background-position: 0 0, 0 11px, 11px -11px, -11px 0;
+    display: block; width: auto; max-width: 100%; max-height: 116px; object-fit: contain;
+    border: 5px solid #fff; background-color: #fff;
+    box-shadow: 0 0 0 1px var(--control);
+  }
+  #engineNote.empty { font-size: 15px; line-height: 1.4; color: var(--ink); }
+
+  .toolbar { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; gap: 8px; margin: 0 0 12px; }
+  .allnote { align-self: center; }
+  .toolbar button { padding: 8px 10px; font-size: 15px; }
+  .toolbar button:nth-child(odd):last-child { grid-column: 1 / -1; }
+  .allnote { color: var(--muted); font-size: 14.5px; line-height: 1.35; }
+
+  /* The four engines are four frames of one strip of film. */
+  .engines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 6px; padding: 6px; background: var(--film); }
+  .engine {
+    position: relative; display: flex; flex-direction: column;
+    min-height: 84px; padding: 13px 12px 11px;
+    color: #fff; background: var(--blue); text-decoration: none;
+    border: 1.5px solid var(--p2);
+  }
+  .engine:hover { background: var(--blue-hi); border-color: #fff; }
+  .engine:active { background: var(--p4); }
+  .engine:focus-visible { outline-color: var(--pencil); outline-offset: 0; z-index: 1; }
+  .engine .name { display: flex; justify-content: space-between; gap: 6px; font-size: 17px; font-weight: 750; letter-spacing: -0.03em; line-height: 1.15; }
+  .engine .name::after { content: "\2197"; flex: none; font-weight: 500; }
+  .engine .desc, .engine .phone-note { margin-top: 5px; color: var(--on-blue-2); font-size: 14px; line-height: 1.32; }
+  /* On a phone the phone note replaces the description; TinEye has no note, so
+     it keeps its description instead of sitting empty. */
+  @media (max-width: 560px) { .engine .desc:not(:last-child) { display: none; } }
+  /* Already opened for this photo: ringed in pencil, like a picked frame. */
+  .engine.used { border-color: var(--pencil); box-shadow: inset 0 0 0 2px var(--pencil); }
+  .engine.used .name::after {
+    content: "opened"; position: absolute; top: 0; right: 0; padding: 2px 7px 3px;
+    background: var(--pencil); color: var(--pencil-ink);
+    font-size: 12.5px; font-weight: 700; letter-spacing: -0.01em; line-height: 1.2;
+  }
+  .engine.used .name { padding-top: 9px; }
+  .engine[aria-disabled="true"] { opacity: .5; pointer-events: none; }
+
+  .modes { margin: 22px 0 0; }
+  .mode-q { margin: 0 0 10px; font-size: 18px; font-weight: 700; letter-spacing: -0.025em; }
+  .mode-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+  .mode-pick button { min-height: 44px; padding: 8px 14px; font-size: 15px; }
+  .mode-pick button[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .mode-list { margin: 16px 0 0; padding: 0; list-style: none; max-width: 68ch; font-size: 16px; line-height: 1.5; }
+  .mode-list li { position: relative; padding-left: 22px; }
+  .mode-list li::before { content: ""; position: absolute; left: 0; top: .62em; width: 12px; height: 4px; background: var(--pencil); transform: rotate(-9deg); }
+  .mode-list li + li { margin-top: 8px; }
+  #modeFindings .flag { margin: 14px 0 0; }
+  .mode-exif { margin: 12px 0 0; max-width: 68ch; }
+
+  @media (min-width: 900px) {
+    #results { padding: 34px 0 30px; }
+    #results h2.sec { font-size: 40px; margin-bottom: 22px; }
+    .look { grid-template-columns: 330px minmax(0, 1fr); column-gap: 40px; }
+    .look > * { grid-column: 2; }
+    .look > h2.sec, .look > #modeBox { grid-column: 1 / -1; }
+    .look > .result-top { grid-row: 2 / span 7; margin: 0; }
+    .look > #modeBox { grid-row: 20; }
+    #preview { max-height: 400px; border-width: 10px; }
+    #engineNote.empty { font-size: 17px; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .toolbar button { padding: 12px 18px; font-size: 16px; }
+    .engines { gap: 8px; padding: 8px; }
+    .engine { min-height: 112px; padding: 18px 18px 16px; }
+    .engine .name { font-size: 23px; }
+    .engine .desc, .engine .phone-note { font-size: 15.5px; }
+    .modes { margin-top: 34px; }
+    /* details, metadata and hashes: heading left, data right */
+    #results section + section { display: grid; grid-template-columns: 330px minmax(0, 1fr); column-gap: 40px; padding-top: 28px; }
+    #results section + section h2.sec { font-size: 26px; line-height: 1.12; }
   }
 
-  @media (max-width: 560px) { #preview { max-height: 120px; } }
+  /* ----------------------------------------------------- notes, flags */
+  .flag { display: flex; gap: 10px; align-items: flex-start; margin: 14px 0; padding: 14px 16px; background: var(--panel-2); font-size: 16px; line-height: 1.5; }
+  .flag.loc, .flag.cred { background: var(--accent-soft); }
+  .flag.edit { background: var(--warn-soft); }
+  .flag strong { font-weight: 700; }
+  .flag a { color: var(--ink); font-weight: 600; }
+  .qr-note, .flag.fv-note { display: block; margin: 12px 0 0; }
+  .flag.fv-note[hidden] { display: none; }
+  .fv-note p { margin: 0 0 10px; }
+  .qr-note p { margin: 0; }
+  .qr-note code { display: block; margin: 6px 0 8px; padding: 6px 8px; overflow-wrap: anywhere; white-space: pre-wrap; }
+  .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* The one question worth answering, so it gets the pencil. */
+  .flag.outcome { display: block; margin: 12px 0 0; padding: 18px; background: var(--panel); border: 3px solid var(--pencil-edge); }
+  .outcome p { margin: 0 0 12px; line-height: 1.5; }
+  .outcome p:last-child { margin-bottom: 0; }
+  .outcome p:focus { outline: none; }
+  .outcome .oc-q { font-size: 22px; font-weight: 800; letter-spacing: -0.035em; line-height: 1.15; }
+  .outcome .mode-pick { margin: 0 0 12px; }
+  .outcome .mode-pick:last-child { margin-bottom: 0; }
+  .outcome [data-outcome] { min-width: 76px; }
+  .outcome .outcome-engine { background: var(--pencil); border-color: var(--pencil-edge); color: var(--pencil-ink); }
+  .outcome .outcome-engine:hover { background: #ff9061; }
 
-  dl.facts { display: grid; grid-template-columns: auto 1fr; gap: 9px 24px; align-content: start; margin: 0; font-size: 17px; }
-  dl.facts dt {
-    color: var(--muted); white-space: nowrap;
-    font-size: 14px; font-weight: 500;
-    text-transform: none; letter-spacing: -0.01em;
-    padding-top: 4px;
-  }
-  dl.facts dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
-
-  table { width: 100%; border-collapse: collapse; font-size: 17px; }
-  th, td { text-align: left; padding: 12px 19px; border-bottom: 2px solid var(--line); vertical-align: top; }
-  tbody tr:last-child td { border-bottom: none; }
-  th {
-    font-size: 14px; font-weight: 600;
-    text-transform: none; letter-spacing: -0.01em;
-    color: var(--ink);
-    border-bottom: 3px solid var(--edge);
-  }
-  td.k {
-    color: var(--muted); white-space: nowrap;
-    font-size: 15px; font-weight: 500;
-    text-transform: none; letter-spacing: -0.01em;
-  }
-  /* anywhere, not break-all: a 16-char hash still breaks when it has to, but
-     "TestCam Industries" wraps at the space instead of mid-word. */
-  td.v { font-weight: 500; overflow-wrap: anywhere; }
-
+  /* ------------------------------------------------------------- data */
+  .card { min-width: 0; }
+  dl.facts { display: grid; grid-template-columns: auto 1fr; gap: 10px 28px; margin: 0; }
+  dl.facts dt { color: var(--muted); font-size: 15px; white-space: nowrap; padding-top: 1px; }
+  dl.facts dd { margin: 0; font-weight: 550; overflow-wrap: anywhere; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 10px 24px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 0; }
+  th { font-size: 15px; font-weight: 700; }
+  td.k { color: var(--muted); font-size: 15px; white-space: nowrap; }
+  td.v { font-weight: 550; overflow-wrap: anywhere; }
+  #hashTable td.v { font: 500 15px var(--mono); }
   .scroll-x { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-
-  /* On a phone the nowrap label column eats most of the width and values break
-     mid-word. Stack each row instead: label above value, both full width.
-     The header row is the first <tr> in tbody, so it is hidden rather than
-     targeted through <thead>. */
   @media (max-width: 560px) {
     table, tbody, tr, td { display: block; width: 100%; }
     tbody tr:first-child { display: none; }
-    tr { padding: 12px 0; border-bottom: 1.5px solid var(--line); }
-    tbody tr:last-child { border-bottom: none; }
-    td { border-bottom: none; padding: 2px 16px; }
-    td.k { white-space: normal; margin-bottom: 3px; }
+    tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+    tbody tr:last-child { border-bottom: 0; }
+    td { border-bottom: 0; padding: 1px 0; }
+    td.k { white-space: normal; }
   }
-  /* At this type size the body must never scroll sideways. */
-  body { overflow-x: hidden; }
-  .empty { padding: 21px; color: var(--muted); font-size: 17px; }
-
-  .flag {
-    display: flex; gap: 13px; align-items: flex-start;
-    margin: 21px 0; padding: 16px 19px;
-    background: var(--panel);
-    border-left: 12px solid var(--flag-color, var(--hero));
-    border-radius: 12px;
-    font-size: 17px; line-height: 1.6;
-  }
-  .flag.loc  { --flag-color: var(--g-blue);   background: var(--accent-soft); }
-  .flag.edit { --flag-color: var(--panel-2); background: var(--warn-soft); }
-  .flag.cred { --flag-color: var(--warn); background: var(--warn-soft); }
-  .flag.cred-none { --flag-color: var(--edge); background: var(--panel-2); }
-  .flag strong { text-transform: none; letter-spacing: -0.01em; font-weight: 600; }
-  .flag a { color: var(--ink); font-weight: 600; }
-
-  /* engines */
-  /* Always 2x2. The min-width 0 tracks are what stop long names overflowing. */
-  .engines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  @media (max-width: 560px) { .engines { gap: 12px; } }
-  /* One style for all four, so they read as four equal choices and as buttons:
-     an accent outline, ink on panel, and an arrow. They used to carry four
-     different nameplate colors, which read as four different kinds of thing. */
-  .engine {
-    display: flex; flex-direction: column;
-    padding: 0; overflow: hidden; min-height: 88px;
-    text-decoration: none;
-    color: var(--ink); background: var(--panel);
-    border: 1.5px solid var(--accent);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    transition: transform .08s, box-shadow .08s;
-  }
-  /* People average ~1.8 engines per image, opening each in turn and coming back
-     here between them. This marks the ones already opened for THIS image so the
-     place is not lost. Tiles are rebuilt per image, so the state resets on its
-     own and nothing is stored anywhere. */
-  .engine.used .name::after {
-    content: "opened";
-    float: right;
-    font-size: 13px; font-weight: 600;
-    letter-spacing: .04em; text-transform: uppercase;
-    /* No opacity. Fading this to 72% dropped it to 3.07:1 on the Google Lens
-       tile. Inheriting the name's own color means the marker is exactly as
-       readable as the label beside it and adds no new contrast deficit. */
-  }
-  .engine.used { border-style: dashed; }
-  .engine:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0,0,0,.10); }
-  .engine:active { transform: scale(0.985); box-shadow: none; }
-  .engine .name::after { content: "\2197"; float: right; }
-  .engine .name {
-    color: var(--ink);
-    padding: 14px 16px 6px;
-    font-weight: 600; font-size: 18px;
-    text-transform: none; letter-spacing: -0.01em;
-  }
-  .engine .desc { padding: 0 16px 14px; font-size: 15px; color: var(--muted); line-height: 1.5; }
-  @media (max-width: 560px) { .engine .desc { display: none; } .engine .name { font-size: 17px; } }
-  /* Only rendered on coarse-pointer devices: says what the engine actually
-     does on a phone, since two of them push an app install. */
-  .engine .phone-note { padding: 0 16px 14px; font-size: 14px; line-height: 1.45; color: var(--muted); }
-  .engine[aria-disabled="true"] { opacity: .5; pointer-events: none; }
-
-  .hash-help { font-size: 16px; color: var(--muted); padding: 0 19px 21px; line-height: 1.7; margin: 0; }
-  .hash-help strong { color: var(--ink); font-weight: 600; }
-  .support { font-size: 16px; color: var(--muted); line-height: 1.7; margin: 0 0 40px; }
-  .support a { color: var(--ink); font-weight: 600; }
-
-  .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 13px; margin-bottom: 19px; }
-  .allnote { color: var(--muted); font-size: 14px; }
+  .empty { padding: 0 0 12px; color: var(--muted); font-size: 16px; }
+  .hash-help { margin: 16px 0 0; max-width: 66ch; color: var(--muted); font-size: 16px; line-height: 1.6; }
+  .hash-help strong { color: var(--ink); font-weight: 650; }
+  .support { margin: 40px 0 0; color: var(--muted); font-size: 16px; }
+  .support a { font-weight: 600; }
+  code { font: 500 .9em var(--mono); background: var(--panel-2); border: 1px solid var(--edge); padding: 1px 6px; border-radius: 4px; }
 
   .toast {
-    position: fixed; left: 50%; bottom: 35px;
-    transform: translate(-50%, 21px);
-    background: var(--panel); color: var(--ink);
-    border: 1px solid var(--edge);
-    border-radius: 13px;
-    box-shadow: var(--shadow);
-    padding: 15px 24px;
-    font-size: 16px; font-weight: 600;
-    text-transform: none; letter-spacing: -0.01em;
-    opacity: 0; pointer-events: none;
-    transition: opacity .18s, transform .18s;
-    max-width: calc(100vw - 48px); text-align: center;
+    position: fixed; left: 50%; bottom: 28px; z-index: 60; transform: translate(-50%, 20px);
+    width: max-content; max-width: calc(100vw - 40px); padding: 14px 20px;
+    background: var(--ink); color: var(--bg); border-radius: var(--radius);
+    font-size: 16px; font-weight: 600; line-height: 1.4; text-align: center;
+    opacity: 0; pointer-events: none; transition: opacity .18s, transform .18s;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-  footer {
-    margin-top: 61px; padding-top: 27px;
-    border-top: 3px solid var(--edge);
-    color: var(--muted); font-size: 16px; line-height: 1.75;
-  }
-  footer strong { color: var(--ink); text-transform: none; letter-spacing: -0.01em; font-weight: 600; }
-  code {
-    font-family: var(--mono); font-size: .92em; font-weight: 500;
-    background: var(--panel-2);
-    border: 1px solid var(--edge);
-    padding: 0 7px; border-radius: 7px;
+  /* ------------------------------------------- one photo, four engines */
+  .strip { margin: 0; padding: 56px 0 52px; }
+  .strip h2 { margin: 0 0 24px; font-size: clamp(34px, 8.6vw, 60px); text-wrap: balance; }
+  .vz-engines { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; padding: 6px; list-style: none; background: var(--film); }
+  .vz-engines li { color: #fff; }
+  .vz-engines .f { aspect-ratio: 4 / 3; height: auto; }
+  .vz-engines b { display: block; margin: 11px 8px 2px; font-size: 18px; font-weight: 750; letter-spacing: -0.03em; line-height: 1.15; }
+  .vz-engines span { display: block; margin: 0 8px 14px; color: var(--on-blue-2); font-size: 14.5px; line-height: 1.35; }
+  .strip figcaption { margin: 20px 0 0; max-width: 58ch; color: var(--muted); font-size: 17px; line-height: 1.55; }
+  .strip figcaption strong { color: var(--ink); font-weight: 650; }
+  @media (min-width: 900px) {
+    .strip { padding: 92px 0 84px; }
+    .strip h2 { margin-bottom: 34px; }
+    .vz-engines { grid-template-columns: 1.35fr 1fr 1fr 1.35fr; gap: 8px; padding: 8px; }
+    .vz-engines .f { aspect-ratio: auto; height: 250px; }
+    .vz-engines b { font-size: 23px; margin: 16px 10px 3px; }
+    .vz-engines span { font-size: 15.5px; margin: 0 10px 16px; }
   }
 
-  /* ------------------------------------------------- check modes + crop
-     The mode picker sits UNDER the engine grid, not above it, so the engine
-     buttons stay on the first phone screen after a load (ui v2). The selected
-     chip is white on --hero-ink, the same 4.88:1 pair as button.primary.
-     Checklist text is --ink on --panel-2, well clear in both themes. */
-  .modes { margin: 18px 0 0; }
-  .mode-q { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--muted); }
-  .mode-pick { display: flex; flex-wrap: wrap; gap: 8px; }
-  .mode-pick button {
-    padding: 8px 13px; font-size: 14.5px; font-weight: 600;
-    border-radius: 999px; box-shadow: none;
+  /* ----------------------------------------------------------- guides */
+  #guides { background: var(--panel-2); padding: 52px 0 56px; }
+  #guides h2 { margin: 0 0 24px; font-size: clamp(34px, 8.6vw, 60px); }
+  .lead-guides { display: grid; gap: 16px; }
+  .lead-guides > div, .more-guides > div { position: relative; }
+  .lead-guides > div { display: grid; grid-template-columns: 118px 1fr; gap: 0 16px; align-items: center; background: var(--panel); }
+  .lead-guides .f { grid-row: 1 / 3; min-height: 128px; }
+  #guides h3 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.22; }
+  #guides h3 a { color: var(--ink); text-decoration: none; }
+  #guides h3 a::after { content: ""; position: absolute; inset: 0; }
+  #guides div:hover > h3 a { text-decoration: underline; text-decoration-thickness: 2px; }
+  #guides p { margin: 0; color: var(--muted); font-size: 15.5px; line-height: 1.4; }
+  #guides .lead-guides h3 { align-self: end; padding: 14px 14px 4px 0; }
+  #guides .lead-guides p { align-self: start; padding: 0 14px 14px 0; }
+  .more-guides { margin-top: 20px; }
+  .more-guides > div { padding: 15px 34px 15px 0; border-top: 1px solid var(--control); }
+  .more-guides > div::after { content: "\2192"; position: absolute; right: 2px; top: 14px; font-size: 19px; }
+  #guides .more-guides p { margin-top: 3px; }
+  @media (min-width: 900px) {
+    #guides { padding: 84px 0 88px; }
+    #guides h2 { margin-bottom: 34px; }
+    .lead-guides { grid-template-columns: 1fr 1fr; gap: 24px; }
+    .lead-guides > div { grid-template-columns: 46% 1fr; gap: 0 24px; }
+    .lead-guides .f { min-height: 232px; }
+    #guides .lead-guides h3 { font-size: 27px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.08; padding: 20px 20px 10px 0; }
+    #guides .lead-guides p { padding: 0 24px 20px 0; font-size: 16.5px; }
+    .more-guides { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 24px; margin-top: 36px; }
+    .more-guides > div { padding: 18px 40px 28px 0; border-top-width: 2px; }
+    .more-guides > div::after { top: 16px; }
   }
-  .mode-pick button[aria-pressed="true"] { background: var(--hero-ink); color: #fff; border-color: var(--hero-ink); }
-  .mode-list {
-    margin: 12px 0 0; padding: 12px 16px 12px 34px;
-    background: var(--panel-2); border-radius: var(--radius);
-    font-size: 15px; line-height: 1.55; color: var(--ink);
-  }
-  .mode-list li + li { margin-top: 6px; }
-  #modeFindings .flag { margin: 12px 0 0; font-size: 15px; }
-  .mode-exif { margin: 10px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink); }
 
+  /* ------------------------------------------------------ how it works */
+  #how { padding: 52px 0 60px; }
+  #how h2 { margin: 0 0 22px; font-size: clamp(34px, 8.6vw, 60px); }
+  @media (min-width: 900px) {
+    #how { padding: 88px 0 100px; }
+    #how .wrap { display: grid; grid-template-columns: 330px minmax(0, 1fr); column-gap: 40px; align-items: start; }
+    #how h2 { position: sticky; top: 92px; }
+  }
+
+  footer { background: var(--film); color: var(--on-blue-2); padding: 34px 0 42px; font-size: 15.5px; line-height: 1.6; }
+  footer p { margin: 0 0 12px; max-width: 72ch; }
+  footer p:last-child { margin: 0; }
+  footer a { color: #fff; }
+  @media (min-width: 900px) { footer .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; } footer p { margin: 0; } }
+
+  /* ------------------------------------------------------------- crop */
+  .crop-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0 0 12px; font-size: 15px; color: var(--muted); }
   .crop-note[hidden] { display: none; }
-  .crop-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: -4px 0 14px; font-size: 14.5px; color: var(--muted); }
-  .crop-note button { padding: 7px 13px; font-size: 14.5px; box-shadow: none; }
+  .crop-note button { min-height: 44px; padding: 8px 14px; font-size: 15px; }
   .crop-ui {
     position: fixed; inset: 0; z-index: 50;
     display: flex; align-items: center; justify-content: center;
-    padding: 12px; background: rgba(0,0,0,.6);
+    padding: 12px; background: rgba(4,12,32,.78);
   }
   .crop-ui[hidden] { display: none; }
-  .crop-in {
-    width: 100%; max-width: 760px; max-height: 100%; overflow: auto;
-    padding: 16px; background: var(--panel); color: var(--ink);
-    border: 1px solid var(--edge); border-radius: 15px; box-shadow: var(--shadow);
-  }
-  .crop-in h2 { margin: 0 0 6px; font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
-  .crop-hint { margin: 0 0 12px; font-size: 14.5px; line-height: 1.5; color: var(--muted); }
+  .crop-in { width: 100%; max-width: 760px; max-height: 100%; overflow: auto; padding: 18px; background: var(--panel); color: var(--ink); }
+  .crop-in h2 { margin: 0 0 8px; font-size: 24px; }
+  .crop-hint { margin: 0 0 12px; font-size: 15px; line-height: 1.5; color: var(--muted); }
   .crop-wrap { text-align: center; }
   .crop-stage {
     position: relative; display: inline-block; max-width: 100%;
     overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none;
-    cursor: crosshair; border-radius: 6px; vertical-align: top;
+    cursor: crosshair; vertical-align: top;
   }
   .crop-stage img {
     display: block; max-width: 100%; max-height: calc(100vh - 260px); min-height: 60px;
@@ -714,53 +609,97 @@
     box-shadow: 0 0 0 1px #000, 0 0 0 9999px rgba(0,0,0,.5);
   }
   .crop-sel[hidden] { display: none; }
-  .crop-sel .h {
-    position: absolute; width: 22px; height: 22px;
-    background: #fff; border: 2px solid #000; border-radius: 4px;
-  }
+  .crop-sel .h { position: absolute; width: 22px; height: 22px; background: var(--pencil); border: 2px solid #000; }
   .crop-sel .nw { left: -2px;  top: -2px;    cursor: nwse-resize; }
   .crop-sel .ne { right: -2px; top: -2px;    cursor: nesw-resize; }
   .crop-sel .sw { left: -2px;  bottom: -2px; cursor: nesw-resize; }
   .crop-sel .se { right: -2px; bottom: -2px; cursor: nwse-resize; }
   .crop-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-  .crop-actions button { padding: 12px 18px; font-size: 16px; }
+
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
-<div class="wrap">
+<svg class="defs" aria-hidden="true">
+  <symbol id="pic" viewBox="0 0 160 120">
+    <rect width="160" height="120" fill="var(--p2)"/>
+    <rect y="46" width="160" height="30" fill="var(--p1)"/>
+    <circle cx="101" cy="30" r="12" fill="var(--p0)"/>
+    <path d="M8 24h26M18 30h30M112 46h20" stroke="var(--p1)" stroke-width="3" stroke-linecap="round"/>
+    <rect y="76" width="160" height="44" fill="var(--p3)"/>
+    <path d="M6 84h20M100 88h26M112 97h34M96 106h22M130 112h20M4 97h12" stroke="var(--p2)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M160 64 146 61 126 62 112 69 102 78 160 86Z" fill="var(--p4)"/>
+    <path d="M126 64 129 28h8l3 36Z" fill="var(--p0)"/>
+    <path d="M128.2 38h9.6l.6 7h-10.8ZM127 52h12l.6 7h-13.2Z" fill="var(--p4)"/>
+    <path d="M128 28v-7h10v7ZM126.500 21 133 14l6.500 7Z" fill="var(--p5)"/>
+    <path d="M144 63v-9h14v9Z" fill="var(--p0)"/><path d="M142 55l9-7 9 7Z" fill="var(--p5)"/><path d="M149 57h4v6h-4Z" fill="var(--p4)"/>
+    <path d="M33 58C28 76 26 92 32 108h46c6-16 4-32-1-50Z" fill="var(--p5)"/>
+    <path d="M10 120C12 106 28 100 47 98h16c19 2 33 8 36 22Z" fill="var(--p4)"/>
+    <path d="M47 88h16v11c-4 6-12 6-16 0Z" fill="var(--p2)"/>
+    <path d="M37 56C36 76 43 92 55 93c12-1 19-17 18-37Z" fill="var(--p1)"/>
+    <path d="M37 56c0 4 .2 8 1 12 11 1 25 0 34-3 .8-3 1.100-6 1-9Z" fill="var(--p2)"/>
+    <path d="M39.500 64h13.500c.6 6-1.800 10-6.800 10s-7.200-4-6.700-10ZM57 64h13.500c.5 6-1.700 10-6.700 10s-7.400-4-6.800-10Z" fill="var(--p5)"/>
+    <path d="M52 65.500h6" stroke="var(--p5)" stroke-width="2"/>
+    <path d="M42.500 66.500h4M60 66.500h4" stroke="var(--p2)" stroke-width="1.600" stroke-linecap="round"/>
+    <path d="M49.500 83.500c4 2.600 8 2.200 11.500-.8" stroke="var(--p4)" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="55" cy="54" rx="34" ry="8" transform="rotate(-5 55 54)" fill="var(--p0)"/>
+    <path d="M36 53C34 28 44 24 54 25s21 2 21 25c-10 6-28 7-39 3Z" fill="var(--p0)"/>
+    <path d="M35.800 46c12 4 27 3 39-2v7c-11 6-28 7-39 3Z" fill="var(--p4)"/>
+  </symbol>
+</svg>
 
-  <div class="topnav"><div class="in">
-    <span class="brand">Reverse Image Search</span>
-    <nav><a href="#enginesIntro">Engines</a><a href="#how">How it works</a><a
-      class="src" href="https://github.com/benjaminc-tech/free-reverse-image-search"
-      target="_blank" rel="noopener">View source</a></nav>
-  </div></div>
+<div class="topnav"><div class="wrap in">
+  <span class="brand"><svg viewBox="0 0 25 22" aria-hidden="true"><rect x="5" y="5" width="15" height="12" fill="#f4f8ff"/><path d="M15 1.800C8 .6 2.500 3 1.800 9.500 1 17 6 20.500 13 20.300c7.500-.2 11-4 10.700-10C23.500 4 18.500 1 10 2.600" fill="none" stroke="#ff7d45" stroke-width="2.600" stroke-linecap="round"/></svg>Reverse Image Search</span>
+  <nav><a class="eng" href="#enginesIntro">Engines</a><a href="#how">How it works</a><a
+    class="src" href="https://github.com/benjaminc-tech/free-reverse-image-search"
+    target="_blank" rel="noopener">View source</a></nav>
+</div></div>
 
-  <header class="hero">
-    <h1>Reverse Image <span class="hot">Search</span></h1>
+<div class="hero"><div class="wrap">
+
+  <header class="head">
+    <h1><span>Reverse Image</span> <span>Search</span></h1>
     <p class="tagline">Search one image across four engines at once and see what the file
     reveals. Free, no account.</p>
-    <ul class="statrow">
-      <li><b>4</b><span>engines, one drop</span></li>
-      <li><b>0</b><span>files uploaded</span></li>
-      <li><b>Free</b><span>no account, no ads</span></li>
-    </ul>
   </header>
 
-
-  <div id="drop" role="button" tabindex="0" aria-label="Choose an image file">
-    <h2>Drop an image here</h2>
-    <p>or click to choose<span class="paste-hint"> &middot; or press <code>Ctrl</code>/<code>Cmd</code> + <code>V</code> to paste</span></p>
-    <input type="file" id="file" accept="image/*">
+  <div class="pickcol">
+    <!-- The contact sheet. Every print is the same inline drawing, cropped,
+         flipped or toned, so it costs no request. The whole sheet is the button. -->
+    <div id="drop" role="button" tabindex="0" aria-label="Choose an image file">
+        <svg class="f" viewBox="8 8 100 112" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg>
+        <svg class="f deep" viewBox="9 20 92 78" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg>
+        <svg class="f" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120" transform="matrix(-1 0 0 1 160 0)"/></svg>
+        <svg class="f pale" viewBox="106 8 54 40.5" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg>
+        <svg class="f x" viewBox="17 18 76 46" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg>
+        <svg class="f neg x" viewBox="106 8 54 40.5" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg>
+        <svg class="f pale x" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg>
+        <svg class="f deep x" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg>
+        <svg class="f x" viewBox="9 20 92 78" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120" transform="matrix(-1 0 0 1 110 0)"/></svg>
+      <div class="slot">
+        <svg class="loop draw" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M60 2.500C38 .5 12 1 5 6 .5 10 1.500 30 1.200 50 1 74 1 90 6 95c8 5 30 3.500 50 3.500 22 0 36 .5 41-4 3.500-5 1.800-26 1.800-46 0-20 .8-36-3.800-42C89 1 66 1 44 4"/></svg>
+        <h2>Drop an image here</h2>
+        <p>or click to choose<span class="paste-hint"> &middot; or press <code>Ctrl</code>/<code>Cmd</code> + <code>V</code> to paste</span></p>
+      </div>
+        <svg class="f pale" viewBox="8 8 100 112" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120" transform="matrix(-1 0 0 1 116 0)"/></svg>
+        <svg class="f" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg>
+        <svg class="f neg" viewBox="112 34 48 36" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg>
+        <svg class="f" viewBox="9 20 92 78" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg>
+        <svg class="f pale x" viewBox="84 56 76 57" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg>
+      <input type="file" id="file" accept="image/*">
+    </div>
   </div>
 
-  <p class="trust">Processed on your device. Nothing is uploaded.</p>
+  <div class="undercol">
+    <p class="trust">Processed on your device. Nothing is uploaded.</p>
 
-  <!-- Video frame grab: pick one frame out of a local video and search it as
-       an image. The video is decoded by the browser inside this page. -->
-  <p class="vid-row"><button type="button" class="vid-pick" id="pasteBtn" hidden>Paste a copied image</button></p>
-  <p class="vid-row"><button type="button" class="vid-pick" id="vidPick">Have a video? Pick a frame</button></p>
-  <input type="file" id="vidFile" accept="video/*" hidden>
+    <!-- Video frame grab: pick one frame out of a local video and search it as
+         an image. The video is decoded by the browser inside this page. -->
+    <div class="under">
+      <p class="vid-row"><button type="button" class="vid-pick" id="pasteBtn" hidden>Paste a copied image</button></p>
+      <p class="vid-row"><button type="button" class="vid-pick" id="vidPick">Have a video? Pick a frame</button></p>
+    </div>
+    <input type="file" id="vidFile" accept="video/*" hidden>
   <div class="vid-panel" id="vidPanel" hidden>
     <video id="vid" muted playsinline preload="auto"></video>
     <div class="vid-ctl">
@@ -773,6 +712,7 @@
     </div>
     <p class="vid-note" id="vidNote">Drag the slider to the frame you want. The video stays on your device.</p>
   </div>
+  </div>
 
   <div class="or">or search an image already online</div>
 
@@ -781,53 +721,18 @@
     <button class="primary" type="submit">Analyze</button>
   </form>
 
-  <figure class="hero-viz" id="enginesIntro">
-    <div class="vz-row">
-      <svg class="vz-art" viewBox="0 0 300 200" role="img"
-           aria-label="Your image stays inside your device. Only the search query is sent out.">
-        <rect x="1.5" y="18" width="208" height="164" rx="15"
-              fill="var(--panel-2)" stroke="var(--edge)" stroke-width="1.5" stroke-dasharray="7 5"/>
-        <text x="14" y="11" class="vz-sub" fill="var(--muted)">Your device</text>
+  <ul class="statrow">
+    <li><b>4</b><span>engines, one drop</span></li>
+    <li><b>0</b><span>files uploaded</span></li>
+    <li><b>Free</b><span>no account, no ads</span></li>
+  </ul>
 
-        <rect x="26" y="44" width="158" height="96" rx="9" fill="var(--panel)" stroke="var(--edge)" stroke-width="1.5"/>
-        <clipPath id="vzClip"><rect x="27" y="45" width="156" height="94" rx="8"/></clipPath>
-        <g clip-path="url(#vzClip)">
-          <rect x="27" y="45" width="156" height="94" fill="var(--panel-2)"/>
-          <circle cx="148" cy="70" r="11" fill="var(--gold)"/>
-          <path d="M27 120 L72 88 L106 113 L134 94 L183 125 L183 139 L27 139 Z" fill="var(--hero)" opacity="0.28"/>
-          <path d="M27 129 L61 107 L95 127 L128 109 L183 134 L183 139 L27 139 Z" fill="var(--hero-deep)" opacity="0.42"/>
-        </g>
-        <text x="26" y="160" class="vz-sub" fill="var(--muted)">Never uploaded</text>
+</div></div>
 
-        <g fill="none" stroke="var(--hero)" stroke-width="2.5" stroke-linecap="round">
-          <path class="ray" d="M210 100 C 248 100, 250 24,  288 24"/>
-          <path class="ray" d="M210 100 C 248 100, 250 75,  288 75"/>
-          <path class="ray" d="M210 100 C 248 100, 250 126, 288 126"/>
-          <path class="ray" d="M210 100 C 248 100, 250 177, 288 177"/>
-        </g>
-        <g class="dot" fill="var(--hero-ink)">
-          <circle cx="292" cy="24" r="5"/><circle cx="292" cy="75" r="5"/>
-          <circle cx="292" cy="126" r="5"/><circle cx="292" cy="177" r="5"/>
-        </g>
-      </svg>
-
-      <ul class="vz-engines">
-        <li>Google Lens</li>
-        <li>Yandex</li>
-        <li>Bing Visual Search</li>
-        <li>TinEye</li>
-      </ul>
-    </div>
-    <figcaption>
-      Your file is read <strong>inside this page</strong>. Only the search goes out, to the
-      engine you pick. <a href="https://github.com/benjaminc-tech/free-reverse-image-search"
-      target="_blank" rel="noopener">Read the source</a>, it is one file.
-    </figcaption>
-  </figure>
-
+<div class="wrap">
   <div id="results">
 
-    <section>
+    <section class="look">
       <h2 class="sec">Search this image</h2>
       <div class="result-top"><img id="preview" alt="Preview of the selected image"></div>
       <div id="engineNote" class="empty" style="padding:0 0 12px"></div>
@@ -878,103 +783,121 @@
        data-support="results">Chip in once, any amount</a>.</p>
 
   </div>
+</div>
 
-  <section id="how">
-    <h2 class="sec">How it works</h2>
-    <div class="faq">
-      <div>
-        <h3>Can one page search Google Lens, Yandex, Bing and TinEye?</h3>
+<figure class="strip" id="enginesIntro"><div class="wrap">
+  <h2>One photo, four ways to look</h2>
+  <ul class="vz-engines">
+    <li><svg class="f deep" viewBox="106 8 54 40.5" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg><b>Google Lens</b><span>Best for objects, products and places.</span></li>
+    <li><svg class="f" viewBox="9 20 92 78" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg><b>Yandex</b><span>Best for faces and finding the same photo.</span></li>
+    <li><svg class="f pale" viewBox="33 55 44 28" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg><b>Bing Visual Search</b><span>Shopping and stock photos.</span></li>
+    <li><svg class="f" viewBox="0 0 160 120" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg><b>TinEye</b><span>Exact matches, oldest first.</span></li>
+  </ul>
+  <figcaption>
+      Your file is read <strong>inside this page</strong>. Only the search goes out, to the
+      engine you pick. <a href="https://github.com/benjaminc-tech/free-reverse-image-search"
+      target="_blank" rel="noopener">Read the source</a>, it is one file.
+    </figcaption>
+</div></figure>
+
+<section id="guides"><div class="wrap">
+  <h2>Guides</h2>
+  <div class="lead-guides">
+        <div><svg class="f" viewBox="9 20 92 78" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg>
+          <h3><a href="/check-dating-profile-photo">Check a dating profile photo</a></h3>
+          <p>See whether a match's photos belong to someone else.</p>
+        </div>
+        <div><svg class="f" viewBox="112 34 48 36" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg>
+          <h3><a href="/check-rental-listing-photos">Check rental and marketplace listing photos</a></h3>
+          <p>Spot pictures copied from another listing before you pay.</p>
+        </div>
+  </div>
+  <div class="more-guides">
+        <div>
+          <h3><a href="/is-this-image-ai-generated">Is this image AI generated?</a></h3>
+          <p>What labels and metadata can tell you, and what they can't.</p>
+        </div>
+        <div>
+          <h3><a href="/find-original-source-of-image">Find the original source of an image</a></h3>
+          <p>Track down the oldest copy and the likely first publisher.</p>
+        </div>
+        <div>
+          <h3><a href="/reverse-image-search-on-iphone">Reverse image search on iPhone</a></h3>
+          <p>Which app to share into, and what to do if Lens finds nothing.</p>
+        </div>
+        <div>
+          <h3><a href="/reverse-search-a-video">Reverse search a video</a></h3>
+          <p>Pick one clear frame and search that.</p>
+        </div>
+        <div>
+          <h3><a href="/reverse-image-search-no-results">No results? What to try next</a></h3>
+          <p>Other engines, tighter crops and exact matches, in order.</p>
+        </div>
+        <div>
+          <h3><a href="/free-reverse-image-search-app-alternative">Free alternative to paid image search apps</a></h3>
+          <p>What you can do in a browser without a subscription.</p>
+        </div>
+  </div>
+</div></section>
+
+<section id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <div class="faq">
+      <details open>
+        <summary><h3>Can one page search Google Lens, Yandex, Bing and TinEye?</h3></summary>
         <p>Yes, that is what this page does. Load a picture once and all four engines are one tap
         away. If the picture is already online, its address is passed straight to each engine. If it
         is a file on your device, you share or paste it into the engine you pick. The same page also
         reads the file's metadata and any Content Credentials (C2PA) label.</p>
-      </div>
-      <div>
-        <h3>Does it work as a free image finder or photo finder?</h3>
+      </details>
+      <details>
+        <summary><h3>Does it work as a free image finder or photo finder?</h3></summary>
         <p>Yes. Start from a picture instead of words, and the engines look for matching copies,
         larger versions and similar photos. They each cover different parts of the web, so if one
         finds nothing, try the next. No engine finds every picture, and a photo that was never
         posted publicly will not turn up.</p>
-      </div>
-      <div>
-        <h3>Why does it hand the image back to me instead of searching directly?</h3>
+      </details>
+      <details>
+        <summary><h3>Why does it hand the image back to me instead of searching directly?</h3></summary>
         <p>Search engines have to be able to fetch the image themselves, so a URL can be passed
         straight to all four. A file on your own device has no public address. Rather than upload
         it somewhere to give it one, this hands it back to you: share it into another app on a
         phone, or copy and paste it into an engine on a desktop.</p>
-      </div>
-      <div>
-        <h3>Which app do I share into on a phone?</h3>
+      </details>
+      <details>
+        <summary><h3>Which app do I share into on a phone?</h3></summary>
         <p>The <strong>Google app</strong>, the one with the colored G. The share sheet lists
         Chrome and Google side by side and only Google runs Lens, so picking Chrome is the
         common mistake.</p>
-      </div>
-      <div>
-        <h3>Is anything really not uploaded?</h3>
+      </details>
+      <details>
+        <summary><h3>Is anything really not uploaded?</h3></summary>
         <p>Nothing you load is sent anywhere. The EXIF parsing, the Content Credentials reading
         and the hashing all happen in this page. The whole tool is one HTML file, so you can read
         it yourself and confirm there is no upload path, which is not something a hosted tool can
         offer you.</p>
-      </div>
-      <div>
-        <h3>What is measured, then?</h3>
+      </details>
+      <details>
+        <summary><h3>What is measured, then?</h3></summary>
         <p>Visits and which buttons get used, so it is possible to tell whether any of this is
         useful. Your images are not part of that: <strong>no file, no filename, no image address
         and no EXIF values ever leave your browser</strong>. Session recording is off, and the
         address bar is stripped of its query before anything is sent, because the address can
         contain the very image you are searching for.</p>
-      </div>
-      <div>
-        <h3>Will it stay free?</h3>
+      </details>
+      <details>
+        <summary><h3>Will it stay free?</h3></summary>
         <p>Yes. There is no paid tier, no pro version, no trial that expires and nothing to renew.
         You are never asked for an email. It costs almost nothing to run, because there is no
         server holding your images, so there is no bill that would eventually have to reach you.
         Improvements land here the next time you load the page. If it helps you, you can
         <a href="https://goldberger5.gumroad.com/coffee" target="_blank" rel="noopener"
            data-support="faq">chip in once</a>, any amount. Nothing changes either way.</p>
-      </div>
-    </div>
-  </section>
+      </details>
+  </div>
+</div></section>
 
-  <section id="guides">
-    <h2 class="sec">Guides</h2>
-    <div class="faq">
-      <div>
-        <h3><a href="/check-dating-profile-photo">Check a dating profile photo</a></h3>
-        <p>See whether a match's photos belong to someone else.</p>
-      </div>
-      <div>
-        <h3><a href="/check-rental-listing-photos">Check rental and marketplace listing photos</a></h3>
-        <p>Spot pictures copied from another listing before you pay.</p>
-      </div>
-      <div>
-        <h3><a href="/is-this-image-ai-generated">Is this image AI generated?</a></h3>
-        <p>What labels and metadata can tell you, and what they can't.</p>
-      </div>
-      <div>
-        <h3><a href="/find-original-source-of-image">Find the original source of an image</a></h3>
-        <p>Track down the oldest copy and the likely first publisher.</p>
-      </div>
-      <div>
-        <h3><a href="/reverse-image-search-on-iphone">Reverse image search on iPhone</a></h3>
-        <p>Which app to share into, and what to do if Lens finds nothing.</p>
-      </div>
-      <div>
-        <h3><a href="/reverse-search-a-video">Reverse search a video</a></h3>
-        <p>Pick one clear frame and search that.</p>
-      </div>
-      <div>
-        <h3><a href="/reverse-image-search-no-results">No results? What to try next</a></h3>
-        <p>Other engines, tighter crops and exact matches, in order.</p>
-      </div>
-      <div>
-        <h3><a href="/free-reverse-image-search-app-alternative">Free alternative to paid image search apps</a></h3>
-        <p>What you can do in a browser without a subscription.</p>
-      </div>
-    </div>
-  </section>
-
-  <footer>
+<footer><div class="wrap">
     <p>Built by Ben. This tool is free and stays that way: no account, no upload,
     no tracking of your images. The source is
     <a href="https://github.com/benjaminc-tech/free-reverse-image-search" target="_blank"
@@ -986,9 +909,7 @@
     <a href="https://upliftcoach.netlify.app/?utm_source=freereverseimagesearch&amp;utm_medium=footer"
        target="_blank" rel="noopener" data-product="upliftcoach">Uplift Coach</a>,
     an AI life coach on Telegram with daily check-ins, at $29 a month.</p>
-  </footer>
-
-</div>
+  </div></footer>
 
 <div class="toast" id="toast"></div>
 
@@ -2443,7 +2364,7 @@
   });
 
   async function pasteFromClipboard() {
-    let items;
+    let items, unreadable = false;
     try {
       items = await navigator.clipboard.read();
     } catch (err) {
@@ -2460,9 +2381,14 @@
         handleFile(new File([blob], "pasted-image." + type.split("/")[1].replace("jpeg", "jpg"), { type }), "paste");
         return;
       }
-    } catch (err) { /* unreadable item, same as no image */ }
-    risTrack("paste_button", { result: "empty" });
-    toast("No image on the clipboard. Copy one first, then tap Paste.");
+    } catch (err) { unreadable = true; }
+    // Seen in Chrome on an iPhone: the paste is allowed but yields no usable image.
+    // The format names (never the content) say which case this was.
+    risTrack("paste_button", {
+      result: unreadable ? "unreadable" : "empty",
+      types: [...new Set(items.flatMap(i => [...i.types]))].sort().join(",") || "none"
+    });
+    toast("The browser found no image to paste. Tap Choose a photo instead.");
   }
 
   // ---------------------------------------------------------------- wiring

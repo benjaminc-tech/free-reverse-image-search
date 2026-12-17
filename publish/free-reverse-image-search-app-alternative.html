@@ -6,7 +6,7 @@
 <title>Free Alternative to Reverse Image Search Apps</title>
 <meta name="description" content="Tired of reverse image search apps with subscriptions or ads? Use Google Lens, Yandex, Bing and TinEye free in your browser, from one page. No account needed.">
 <link rel="canonical" href="https://freereverseimagesearch.netlify.app/free-reverse-image-search-app-alternative">
-<meta name="theme-color" content="#0071e3">
+<meta name="theme-color" content="#1443a8">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -116,81 +116,296 @@
 <link rel="preload" href="/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
 <style>
   @font-face { font-family: "Inter"; src: url("/fonts/inter-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
-  @font-face { font-family: "Space Grotesk"; src: url("/fonts/space-grotesk-var.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
   @font-face { font-family: "JetBrains Mono"; src: url("/fonts/jetbrains-mono-var.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
-  h1, h2, h3 { font-family: var(--display); }
+
+  /* The idea: a cyanotype contact sheet. One picture printed many times in
+     blue, and one frame ringed in orange grease pencil, because finding the one
+     print that matters is the job. Blue is the photograph. Orange is the pencil:
+     it marks the next thing to do and the things already done, nothing else. */
   :root {
-    --bg: #ffffff; --panel: #ffffff; --panel-2: #f5f5f7; --line: #d2d2d7;
-    --ink: #1d1d1f; --muted: #6e6e73; --edge: #d2d2d7;
-    --hero-ink: #006fdc; --g-blue: #006fde; --accent-soft: #f0f6ff;
-    --radius: 12px;
+    color-scheme: light dark;
+    --bg:      #f3f6fb;
+    --panel:   #ffffff;
+    --panel-2: #e4ebf6;
+    --line:    #c6d2e4;
+    --edge:    #c6d2e4;   /* decorative rules only */
+    --control: #6a7f9f;   /* outlines of things you can press or type in */
+    --ink:     #0b1a35;
+    --muted:   #495a76;
+    --link:    #1443a8;
+    --blue:    #1443a8;
+    --blue-hi: #1b52c8;
+    --blue-edge: #1443a8;
+    --film:    #0a2257;
+    --on-blue: #ffffff;
+    --on-blue-2: #cfdefb;
+    --pencil:  #ff7d45;
+    --pencil-ink: #0b1a35;
+    --pencil-edge: #b8481a;   /* orange alone is 2.3:1 on the light page */
+    --paper:   #ffffff;
+    --accent-soft: #dfe9fb;
+    --warn-soft: #ffe9dd;
+    --focus:   #1443a8;
+    /* six tones of the print */
+    --p0: #f4f8ff; --p1: #bcd2f9; --p2: #7fa6ef; --p3: #3d6dd0; --p4: #1b449f; --p5: #0a2257;
+    --radius:  6px;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
     --ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
-    --display: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #000000; --panel: #1d1d1f; --panel-2: #2c2c2e; --line: #38383c;
-      --ink: #f5f5f7; --muted: #a1a1a6; --edge: #38383c; --accent-soft: #16243f;
+      --bg:      #0a101d;
+      --panel:   #131c2f;
+      --panel-2: #1a2640;
+      --line:    #2b3a58;
+      --edge:    #2b3a58;
+      --control: #6f84a8;
+      --ink:     #edf2fb;
+      --muted:   #a9b7d0;
+      --link:    #9dbdff;
+      --blue-edge: #5f8df0;
+      --paper:   #dfe9fb;
+      --accent-soft: #1a2c52;
+      --warn-soft: #3a2419;
+      --focus:   #ff7d45;
+      --pencil-edge: #ff7d45;
     }
   }
-  * { box-sizing: border-box; }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
   body {
     background: var(--bg); color: var(--ink);
-    font: 17px/1.55 var(--ui); letter-spacing: -0.01em;
+    font: 17px/1.5 var(--ui); letter-spacing: -0.011em;
     -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
   }
-  .wrap { max-width: 720px; margin: 0 auto; padding: 28px 18px 80px; }
-  .crumb { font-size: 15px; margin: 0 0 22px; }
-  a { color: var(--g-blue); }
-  @media (prefers-color-scheme: dark) { a { color: #4da3ff; } }
-  .crumb a { color: var(--muted); text-decoration: none; font-weight: 600; }
-  h1 { font-size: clamp(28px, 6.5vw, 40px); font-weight: 600; letter-spacing: -0.028em; line-height: 1.12; margin: 0 0 14px; }
-  .answer { font-size: 18.5px; line-height: 1.55; margin: 0 0 22px; }
+  a { color: var(--link); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+  .topnav :focus-visible, .hero :focus-visible, .strip :focus-visible { outline-color: var(--pencil); }
+
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+  @media (min-width: 900px) { .wrap { padding: 0 40px; } }
+
+  /* ------------------------------------------------------------- frames */
+  .defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .f { display: block; width: 100%; height: 100%; background: var(--p2); }
+  .f.neg  { --p0: #0a2257; --p1: #1b449f; --p2: #3d6dd0; --p3: #7fa6ef; --p4: #bcd2f9; --p5: #f4f8ff; }
+  .f.pale { --p0: #ffffff; --p1: #dfe9fd; --p2: #c0d4f9; --p3: #96b5f1; --p4: #6a93e4; --p5: #3d6dd0; }
+  .f.deep { --p0: #9dbdff; --p1: #4d7bdb; --p2: #2a57b8; --p3: #1b449f; --p4: #12337d; --p5: #071a45; }
+  /* The grease pencil ring. Stretched to whatever box it is marking. */
+  .loop { position: absolute; pointer-events: none; overflow: visible; }
+  .loop path {
+    fill: none; stroke: var(--pencil); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .draw path { animation: draw .9s cubic-bezier(.5,0,.2,1) .25s both; }
+  }
+  @keyframes draw { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(-10% -10% -10% -10%); } }
+
+  /* ------------------------------------------------------------- header */
+  .topnav { position: sticky; top: 0; z-index: 20; background: var(--blue); color: var(--on-blue); }
+  .topnav .in { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; }
+  .topnav .brand {
+    display: inline-flex; align-items: center; gap: 9px;
+    color: var(--on-blue); text-decoration: none; white-space: nowrap;
+    font-weight: 750; font-size: 15px; letter-spacing: -0.02em; min-height: 44px;
+  }
+  .topnav .brand svg { width: 25px; height: 22px; flex: none; overflow: visible; }
+  .topnav nav { display: flex; gap: 4px 22px; }
+  .topnav nav a {
+    display: inline-flex; align-items: center; min-height: 44px;
+    color: var(--on-blue-2); text-decoration: none; white-space: nowrap;
+    font-size: 14.5px; font-weight: 550;
+  }
+  .topnav nav a:hover { color: #fff; text-decoration: underline; }
+  @media (max-width: 520px) { .topnav .in { gap: 8px; } .topnav .brand { font-size: 14px; gap: 7px; } .topnav nav { gap: 12px; } .topnav nav a { font-size: 13.5px; } }
+  @media (max-width: 440px) { .topnav nav a.src { display: none; } }
+  @media (max-width: 385px) { .topnav nav a.eng { display: none; } }
+
+  /* Section headings: big, plain, left. No rule, no chip. */
+  h1, h2, h3 { font-family: var(--ui); }
+  h2 { font-weight: 800; letter-spacing: -0.038em; line-height: 1.04; }
+
+  /* -------------------------------------------------------- questions */
+  .faq details { border-top: 1px solid var(--edge); }
+  .faq details:last-child { border-bottom: 1px solid var(--edge); }
+  .faq summary {
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    min-height: 60px; padding: 14px 0; cursor: pointer; list-style: none;
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: ""; flex: none; width: 13px; height: 13px;
+    background:
+      linear-gradient(var(--ink), var(--ink)) center / 13px 2px no-repeat,
+      linear-gradient(var(--ink), var(--ink)) center / 2px 13px no-repeat;
+  }
+  .faq details[open] summary::after { background: linear-gradient(var(--ink), var(--ink)) center / 13px 2px no-repeat; }
+  .faq summary:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .faq h3 { margin: 0; font-size: 18px; font-weight: 650; letter-spacing: -0.02em; line-height: 1.3; }
+  .faq p { margin: 0; padding: 0 34px 22px 0; max-width: 64ch; color: var(--muted); font-size: 16.5px; line-height: 1.6; }
+  .faq strong { color: var(--ink); font-weight: 650; }
+
+  /* --------------------------------------------------------------- hero */
+  .hero { background: var(--blue); color: var(--on-blue); padding: 20px 0 30px; }
+  .hero h1 { margin: 0 0 16px -0.03em; font-size: clamp(38px, 10.6vw, 56px); font-weight: 850; letter-spacing: -0.052em; line-height: .95; text-wrap: balance; }
+  .answer { margin: 0 0 22px; max-width: 40em; font-size: 17.5px; line-height: 1.5; }
   .cta {
-    display: inline-block; background: var(--hero-ink); color: #ffffff;
-    font-weight: 600; font-size: 18px; text-decoration: none;
-    padding: 15px 26px; border-radius: var(--radius);
+    display: inline-flex; align-items: center; min-height: 54px; padding: 14px 26px;
+    background: var(--pencil); color: var(--pencil-ink); border-radius: var(--radius);
+    font-size: 19px; font-weight: 750; letter-spacing: -0.025em; text-decoration: none;
   }
-  .cta:hover, .cta:focus-visible { background: #0058b0; color: #ffffff; }
-  .cta-note { color: var(--muted); font-size: 14.5px; margin: 10px 0 0; }
-  h2 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin: 40px 0 12px; }
-  ol.steps { margin: 0; padding-left: 1.4em; }
-  ol.steps li { margin: 0 0 10px; padding-left: 4px; }
-  .cant { background: var(--panel-2); border: 1px solid var(--edge); border-radius: var(--radius); padding: 6px 20px; }
-  .cant ul { margin: 12px 0; padding-left: 1.2em; }
-  .cant li { margin: 0 0 8px; color: var(--ink); }
-  .faq > div { border-top: 1px solid var(--edge); padding: 16px 0 4px; }
-  .faq h3 { margin: 0 0 6px; font-size: 16.5px; font-weight: 650; letter-spacing: -0.012em; }
-  .faq p { margin: 0 0 10px; font-size: 16px; line-height: 1.65; color: var(--muted); }
-  .end { margin-top: 40px; padding: 22px; border: 1px solid var(--edge); border-radius: var(--radius); background: var(--accent-soft); }
-  .end p { margin: 0 0 14px; }
-  .related { margin: 36px 0 0; padding: 0; list-style: none; }
-  .related li { margin: 0 0 8px; }
-  footer { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--edge); color: var(--muted); font-size: 15px; }
+  .cta:hover { background: #ff9061; }
+  .cta-note { margin: 14px 0 0; max-width: 40em; color: var(--on-blue-2); font-size: 15px; line-height: 1.45; text-wrap: balance; }
+  .sheet { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: 26px 0 0; padding: 6px; background: var(--film); }
+  .sheet > div { position: relative; aspect-ratio: 4 / 3; }
+  .sheet > div.r { z-index: 1; }
+  .sheet > .x { display: none; }
+  .sheet .loop { inset: -5px; width: calc(100% + 10px); height: calc(100% + 10px); }
+  @media (min-width: 900px) {
+    .hero { padding: 40px 0 64px; }
+    .hero .wrap { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 64px; align-items: center; }
+    .hero h1 { font-size: clamp(56px, 5.7vw, 82px); line-height: .9; margin-bottom: 24px; }
+    .answer { font-size: 19px; margin-bottom: 28px; }
+    .sheet { margin: 0; gap: 8px; padding: 8px; }
+    .sheet > div { aspect-ratio: 1; }
+    .sheet > .x { display: block; }
+    .sheet .loop { inset: -10px; width: calc(100% + 20px); height: calc(100% + 20px); }
+    .sheet .loop path { stroke-width: 7; }
+  }
+
+  /* --------------------------------------------------------------- body */
+  .text { padding-top: 14px; padding-bottom: 60px; }
+  .sec { padding: 36px 0 0; }
+  .sec h2 { margin: 0 0 18px; font-size: 30px; text-wrap: balance; }
+  .body > p, .body > ul:not(.related) { max-width: 64ch; }
+  .body > p { margin: 0 0 16px; }
+  .body > ul { margin: 0 0 16px; padding: 0; list-style: none; }
+  .body li { line-height: 1.55; }
+  .body ul:not(.related) > li { position: relative; margin: 0 0 12px; padding-left: 24px; }
+  .body ul:not(.related) > li::before { content: ""; position: absolute; left: 0; top: .66em; width: 13px; height: 4px; background: var(--pencil); transform: rotate(-9deg); }
+  .body > :last-child, .body li:last-child { margin-bottom: 0; }
+
+  ol.steps { counter-reset: s; margin: 0; padding: 0; list-style: none; }
+  ol.steps li {
+    counter-increment: s; position: relative; max-width: 68ch; min-height: 52px;
+    margin: 0; padding: 14px 0 16px 58px; border-top: 1px solid var(--edge);
+  }
+  ol.steps li::before {
+    content: counter(s); position: absolute; left: 0; top: 9px;
+    color: var(--link); font-size: 36px; font-weight: 850; letter-spacing: -0.06em; line-height: 1;
+  }
+  .cant { padding: 22px 22px 20px; background: var(--panel-2); }
+  .cant ul { margin: 0; padding: 0; list-style: none; max-width: 62ch; }
+
+  .end { margin: 52px 0 0; padding: 28px 24px 30px; background: var(--blue); color: #fff; }
+  .end p { margin: 0 0 20px; max-width: 32ch; font-size: 22px; font-weight: 650; letter-spacing: -0.03em; line-height: 1.25; text-wrap: balance; }
+  .end :focus-visible { outline-color: var(--pencil); }
+
+  .related { margin: 0; padding: 0; list-style: none; }
+  .related li { position: relative; border-top: 1px solid var(--control); }
+  .related li::after { content: "\2192"; position: absolute; right: 2px; top: 14px; font-size: 19px; pointer-events: none; }
+  .related a { display: block; padding: 15px 36px 16px 0; color: var(--ink); text-decoration: none; font-size: 18px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.25; }
+  .related a:hover { text-decoration: underline; }
+
+  @media (min-width: 900px) {
+    .text { padding-top: 30px; padding-bottom: 100px; }
+    .sec { display: grid; grid-template-columns: 330px minmax(0, 1fr); column-gap: 40px; padding-top: 56px; }
+    .sec h2 { font-size: 36px; }
+    .body { font-size: 18px; }
+    ol.steps li { padding: 20px 0 22px 76px; min-height: 80px; }
+    ol.steps li::before { font-size: 50px; top: 14px; }
+    .cant { padding: 28px 30px 26px; }
+    .end { display: flex; align-items: center; justify-content: space-between; gap: 40px; margin-top: 76px; padding: 40px; }
+    .end p { margin: 0; max-width: 34ch; font-size: 28px; }
+    .end .cta { flex: none; }
+  }
+
+  footer { background: var(--film); color: var(--on-blue-2); padding: 30px 0 36px; font-size: 15.5px; line-height: 1.6; }
+  footer p { margin: 0; }
+  footer a { color: #fff; }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
-<main class="wrap">
-  <p class="crumb"><a href="/">Free Reverse Image Search</a></p>
+<svg class="defs" aria-hidden="true">
+  <symbol id="pic" viewBox="0 0 160 120">
+    <rect width="160" height="120" fill="var(--p2)"/>
+    <rect y="46" width="160" height="30" fill="var(--p1)"/>
+    <circle cx="101" cy="30" r="12" fill="var(--p0)"/>
+    <path d="M8 24h26M18 30h30M112 46h20" stroke="var(--p1)" stroke-width="3" stroke-linecap="round"/>
+    <rect y="76" width="160" height="44" fill="var(--p3)"/>
+    <path d="M6 84h20M100 88h26M112 97h34M96 106h22M130 112h20M4 97h12" stroke="var(--p2)" stroke-width="2" stroke-linecap="round"/>
+    <path d="M160 64 146 61 126 62 112 69 102 78 160 86Z" fill="var(--p4)"/>
+    <path d="M126 64 129 28h8l3 36Z" fill="var(--p0)"/>
+    <path d="M128.2 38h9.6l.6 7h-10.8ZM127 52h12l.6 7h-13.2Z" fill="var(--p4)"/>
+    <path d="M128 28v-7h10v7ZM126.500 21 133 14l6.500 7Z" fill="var(--p5)"/>
+    <path d="M144 63v-9h14v9Z" fill="var(--p0)"/><path d="M142 55l9-7 9 7Z" fill="var(--p5)"/><path d="M149 57h4v6h-4Z" fill="var(--p4)"/>
+    <path d="M33 58C28 76 26 92 32 108h46c6-16 4-32-1-50Z" fill="var(--p5)"/>
+    <path d="M10 120C12 106 28 100 47 98h16c19 2 33 8 36 22Z" fill="var(--p4)"/>
+    <path d="M47 88h16v11c-4 6-12 6-16 0Z" fill="var(--p2)"/>
+    <path d="M37 56C36 76 43 92 55 93c12-1 19-17 18-37Z" fill="var(--p1)"/>
+    <path d="M37 56c0 4 .2 8 1 12 11 1 25 0 34-3 .8-3 1.100-6 1-9Z" fill="var(--p2)"/>
+    <path d="M39.500 64h13.500c.6 6-1.800 10-6.800 10s-7.200-4-6.700-10ZM57 64h13.500c.5 6-1.700 10-6.700 10s-7.400-4-6.800-10Z" fill="var(--p5)"/>
+    <path d="M52 65.500h6" stroke="var(--p5)" stroke-width="2"/>
+    <path d="M42.500 66.500h4M60 66.500h4" stroke="var(--p2)" stroke-width="1.600" stroke-linecap="round"/>
+    <path d="M49.500 83.500c4 2.600 8 2.200 11.500-.8" stroke="var(--p4)" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse cx="55" cy="54" rx="34" ry="8" transform="rotate(-5 55 54)" fill="var(--p0)"/>
+    <path d="M36 53C34 28 44 24 54 25s21 2 21 25c-10 6-28 7-39 3Z" fill="var(--p0)"/>
+    <path d="M35.800 46c12 4 27 3 39-2v7c-11 6-28 7-39 3Z" fill="var(--p4)"/>
+  </symbol>
+</svg>
+
+<div class="topnav"><div class="wrap in">
+  <a class="brand" href="/"><svg viewBox="0 0 25 22" aria-hidden="true"><rect x="5" y="5" width="15" height="12" fill="#f4f8ff"/><path d="M15 1.800C8 .6 2.500 3 1.800 9.500 1 17 6 20.500 13 20.300c7.500-.2 11-4 10.700-10C23.500 4 18.500 1 10 2.600" fill="none" stroke="#ff7d45" stroke-width="2.600" stroke-linecap="round"/></svg>Free Reverse Image Search</a>
+</div></div>
+
+<main>
+<div class="hero"><div class="wrap">
+  <div>
   <h1>A free alternative to reverse image search apps</h1>
   <p class="answer">You do not need a paid app to reverse search an image. Google Lens, Yandex, Bing and TinEye can all be used free in a browser. This free tool puts the four of them on one page, one tap apart, with no subscription, no ads and no account.</p>
   <a class="cta" href="/" data-cta="top">Open the free tool</a>
   <p class="cta-note">This tool never uploads your image. The engine you pick does receive it, so it can search.</p>
+  </div>
+  <div class="sheet" aria-hidden="true">
+      <div class="p"><svg class="f" viewBox="106 8 54 40.5" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg></div>
+      <div class="p"><svg class="f pale" viewBox="17 18 76 46" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg></div>
+      <div class="r"><svg class="f" viewBox="9 20 92 78" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg><svg class="loop draw" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M60 2.500C38 .5 12 1 5 6 .5 10 1.500 30 1.200 50 1 74 1 90 6 95c8 5 30 3.500 50 3.500 22 0 36 .5 41-4 3.500-5 1.800-26 1.800-46 0-20 .8-36-3.800-42C89 1 66 1 44 4"/></svg></div>
+      <div class="x"><svg class="f" viewBox="112 34 48 36" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg></div>
+      <div class="x"><svg class="f pale" viewBox="33 55 44 28" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg></div>
+      <div class="x"><svg class="f deep" viewBox="84 56 76 57" preserveAspectRatio="xMidYMid slice"><use href="#pic" width="160" height="120"/></svg></div>
+  </div>
+</div></div>
 
-  <h2>What people complain about in these apps</h2>
+<div class="wrap text">
+  <section class="sec">
+    <h2>What people complain about in these apps</h2>
+    <div class="body">
   <p>We checked 522 US App Store reviews of four reverse image search apps by keyword, posted from 2017 to November 2026. Of those, 339 gave one or two stars. Roughly 153 of the 339 mention payment or subscriptions, and roughly 149 mention ads.</p>
   <p>These are approximate keyword counts, and one review can be in both groups. They cover four apps, not every app. Some reviewers also say that engines such as Yandex, Bing and TinEye used to be free inside an app and later moved behind a subscription.</p>
+    </div>
+  </section>
 
-  <h2>What the engines cost in a browser</h2>
+  <section class="sec">
+    <h2>What the engines cost in a browser</h2>
+    <div class="body">
   <ul>
     <li><strong>Google Lens:</strong> free. It works in most browsers on a computer. On a phone it is also in the Google app, which is free to download. That app sells optional extras, such as storage and AI plans.</li>
     <li><strong>Yandex:</strong> free to search. You can upload a file, paste an image or enter an image address. In our December 2026 check, it showed matches without signing in.</li>
     <li><strong>Bing Visual Search:</strong> free to search. You can upload a file, or paste an image or its address. Microsoft's help page lists no charge.</li>
     <li><strong>TinEye:</strong> free for non-commercial use, up to 100 searches a day and 300 a week. A shared internet connection can reach the limit sooner.</li>
   </ul>
+    </div>
+  </section>
 
-  <h2>Steps</h2>
+  <section class="sec">
+    <h2>Steps</h2>
+    <div class="body">
   <ol class="steps">
     <li>Open the free tool in your browser. There is nothing to install.</li>
     <li><strong>Image already online?</strong> Paste its address. The tool passes that address to each engine, and <strong>Search all four</strong> opens them together. Allow pop-ups if asked.</li>
@@ -198,16 +413,24 @@
     <li><strong>File on a computer, or another engine?</strong> Use <strong>Copy image to clipboard</strong>, open the engine and paste. If pasting does not work there, use that engine's own upload button.</li>
     <li>If one engine finds nothing, try the next. They cover different parts of the web.</li>
   </ol>
+    </div>
+  </section>
 
-  <h2>When a paid app or service may be worth it</h2>
+  <section class="sec">
+    <h2>When a paid app or service may be worth it</h2>
+    <div class="body">
   <ul>
     <li><strong>You search for work.</strong> TinEye's free search is for non-commercial use. It sells a paid version for business use.</li>
     <li><strong>You want ongoing monitoring.</strong> This tool runs one search at a time when you ask. It will not watch for new copies. TinEye sells a tracking service that does.</li>
     <li><strong>You want fewer steps.</strong> With a file on your device, this tool needs a share or a paste for each engine. If an app saves you enough time, paying for it can be reasonable.</li>
   </ul>
   <p>Before you start a trial, check the renewal price, the renewal date and which engines are included.</p>
+    </div>
+  </section>
 
-  <h2>What it can't do</h2>
+  <section class="sec">
+    <h2>What it can't do</h2>
+    <div class="body">
   <div class="cant">
     <ul>
       <li>It has no image index of its own. All matches come from the engine you pick.</li>
@@ -217,48 +440,59 @@
       <li>It does not control the engines. They may show ads, set limits or change their rules, and they handle your image under their own policies. Microsoft, for example, says photos you provide may be used to improve Bing.</li>
     </ul>
   </div>
+    </div>
+  </section>
 
-  <h2>Questions</h2>
+  <section class="sec">
+    <h2>Questions</h2>
+    <div class="body">
   <div class="faq">
-    <div>
-      <h3>Is reverse image search free without an app?</h3>
-      <p>Yes. Google Lens, Yandex, Bing Visual Search and TinEye can all be used from a web browser without paying. TinEye is free for non-commercial use and limits how many searches you can run per day and per week.</p>
-    </div>
-    <div>
-      <h3>Why do some reverse image search apps charge?</h3>
-      <p>Each app sets its own price, and we can't speak for them. Before you pay, check which engines the app searches. If they are Google Lens, Yandex, Bing and TinEye, you can use the same engines in a browser for free.</p>
-    </div>
-    <div>
-      <h3>Does this tool upload my photo?</h3>
-      <p>No. This tool never uploads your image. The engine you pick does receive it, because it needs the image to search. That engine's own privacy policy then applies.</p>
-    </div>
-    <div>
-      <h3>Do I need to install anything on my phone?</h3>
-      <p>Not for this tool. It runs in your phone's browser. To use Google Lens by sharing a photo, you need the Google app, which is free to download. Share to the Google app, not Chrome.</p>
-    </div>
-    <div>
-      <h3>How do I cancel an app subscription on an iPhone?</h3>
-      <p>Open Settings, tap your name, then tap Subscriptions. Tap the subscription, then tap Cancel Subscription.</p>
-    </div>
+    <details open>
+        <summary><h3>Is reverse image search free without an app?</h3></summary>
+        <p>Yes. Google Lens, Yandex, Bing Visual Search and TinEye can all be used from a web browser without paying. TinEye is free for non-commercial use and limits how many searches you can run per day and per week.</p>
+      </details>
+    <details open>
+        <summary><h3>Why do some reverse image search apps charge?</h3></summary>
+        <p>Each app sets its own price, and we can't speak for them. Before you pay, check which engines the app searches. If they are Google Lens, Yandex, Bing and TinEye, you can use the same engines in a browser for free.</p>
+      </details>
+    <details open>
+        <summary><h3>Does this tool upload my photo?</h3></summary>
+        <p>No. This tool never uploads your image. The engine you pick does receive it, because it needs the image to search. That engine's own privacy policy then applies.</p>
+      </details>
+    <details open>
+        <summary><h3>Do I need to install anything on my phone?</h3></summary>
+        <p>Not for this tool. It runs in your phone's browser. To use Google Lens by sharing a photo, you need the Google app, which is free to download. Share to the Google app, not Chrome.</p>
+      </details>
+    <details open>
+        <summary><h3>How do I cancel an app subscription on an iPhone?</h3></summary>
+        <p>Open Settings, tap your name, then tap Subscriptions. Tap the subscription, then tap Cancel Subscription.</p>
+      </details>
   </div>
+    </div>
+  </section>
 
   <div class="end">
     <p>Ready? The tool runs in your browser and your image stays on your device until you pick an engine.</p>
     <a class="cta" href="/" data-cta="bottom">Open the free tool</a>
   </div>
 
-  <h2>Related guides</h2>
+  <section class="sec">
+    <h2>Related guides</h2>
+    <div class="body">
   <ul class="related">
     <li><a href="/reverse-image-search-no-results">Reverse image search found no results?</a></li>
     <li><a href="/reverse-image-search-on-iphone">Reverse image search on iPhone</a></li>
     <li><a href="/">The reverse image search tool</a></li>
   </ul>
+    </div>
+  </section>
+</div>
+</main>
 
-  <footer>
+<footer><div class="wrap">
     <p>Free Reverse Image Search is free, open source and runs in your browser.
     <a href="/">Back to the tool</a>.</p>
-  </footer>
-</main>
+  </div></footer>
 <script>
   document.querySelectorAll('a[data-cta]').forEach(function (a) {
     a.addEventListener('click', function () {
