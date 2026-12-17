@@ -1,6 +1,6 @@
 # Free Reverse Image Search
 
-**[Try it: freereverseimagesearch.netlify.app](https://freereverseimagesearch.netlify.app)**
+**[Try it: freereverseimagesearch.netlify.app](https://freereverseimagesearch.netlify.app)** (also on GitHub Pages: [benjaminc-tech.github.io/free-reverse-image-search](https://benjaminc-tech.github.io/free-reverse-image-search/))
 
 Search one image across Google Lens, Yandex, Bing and TinEye at once, see what the file
 itself reveals (EXIF, GPS, AI-generation labels, hidden QR codes), and fingerprint it with

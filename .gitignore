@@ -7,3 +7,4 @@ _base.jpg
 .env
 .env.*
 !.env.example
+_site/
