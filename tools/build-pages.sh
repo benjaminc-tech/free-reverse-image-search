@@ -13,8 +13,9 @@ NEW="https://benjaminc-tech.github.io${BASE}"
 rm -rf _site
 cp -R publish _site
 cd _site
-# Netlify-only files: host headers, search console verification, IndexNow key
-rm -f _headers googled*.html yandex_*.html b1dee49f545965f3668ab1fefbb213c7.txt
+# Netlify-only files: host headers and search console verification.
+# The IndexNow key file stays: it lets this folder submit its own URLs.
+rm -f _headers googled*.html yandex_*.html
 
 for f in *.html; do
   perl -pi -e '
