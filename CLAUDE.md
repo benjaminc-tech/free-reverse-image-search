@@ -16,10 +16,16 @@ aHash/dHash/pHash. No server, nothing uploaded.
   they cannot drift from what ships.
 - ChatGPT drives most traffic and strips the referrer. Attribute it on
   `utm_source=chatgpt.com`, never on `$referring_domain`.
-- Contrast was re-measured 2026-09-17 across 98 elements in both themes, and
-  again for the ui v2 pass (2026-10-09). Engine cards are now one style: ink on
-  panel with an accent outline (3.47:1 on the dark panel, the tightest pair).
-  If you change a card or surface color, re-measure.
+- ui v5 (2026-12-15) is the blue contact sheet: engine cards are white text on
+  `--blue` inside a `--film` strip, and the primary button is ink on `--pencil`
+  orange. Contrast re-measured 2026-12-17 from the CSS variables (computed
+  ratios, not a rendered per-element audit). Tightest text pairs: `--on-blue-2`
+  card descriptions on `--blue` 6.46:1, light `--muted` on `--bg` 6.45:1 (5.82:1
+  on `--panel-2`). Card edges are `--p2`: 6.24:1 on `--film`, 7.79:1 on the dark
+  page. The card fill alone is only 2.17:1 on the dark page and the film strip
+  1.25:1, so the `--p2` border is what separates cards in dark mode: keep it.
+  Bare orange is 2.3:1 on the light page, so orange controls need
+  `--pencil-edge`. If you change a card or surface color, re-measure.
 - ui v2 (2026-10-09) puts the engine buttons right under a small thumbnail so
   they are on the first phone screen after a load. Every event carries `ui`,
   and `metadata_read` carries `scrolled`; compare across versions on those,
