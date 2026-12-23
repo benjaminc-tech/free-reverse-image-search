@@ -559,7 +559,7 @@ scenario("image by URL", BOTH, { exif: true }, async (t) => {
   check("an engine is offered", await t.visible("#outcome .outcome-engine"));
   check("guide link is displayed", await t.visible(`#outcome a[href^="${GUIDE}"]`));
 });
-scenario("search all four", BOTH, {}, async (t) => {
+scenario("search all four", ["desktop"], {}, async (t) => {
   await t.loadUrl();
   await t.pressText("Search all four");
   eq("tabs asked for", await t.page.evaluate(() => window.__opened.length), 4);
@@ -570,7 +570,16 @@ scenario("search all four", BOTH, {}, async (t) => {
   check("Exact matches tip, since Lens was one of them", /Exact matches/.test(await t.text("#outcome")));
   check("no .outcome-engine once all four are tried", !(await t.has("#outcome .outcome-engine")));
 });
-scenario("search all four sends each tab to its engine", BOTH, { tabs: 4 }, async (t) => {
+// iPhone Safari opens one new tab per tap, so "Search all four" could only ever
+// open Lens there (tested on Ben's iPhone 2026-12-22). Phones get the engine cards only.
+scenario("no Search all four on a phone", ["phone"], {}, async (t) => {
+  await t.loadUrl();
+  const labels = await t.page.evaluate(() => [...document.querySelectorAll("button")].map((b) => b.textContent.trim()));
+  check("no Search all four button", !labels.includes("Search all four"), labels);
+  check("no 'Opens four tabs' note", !(await t.has(".allnote")));
+  eq("all four engine cards still offered", await t.page.evaluate(() => document.querySelectorAll("#engines .engine").length), 4);
+});
+scenario("search all four sends each tab to its engine", ["desktop"], { tabs: 4 }, async (t) => {
   await t.loadUrl();
   const hrefs = await t.page.evaluate(() => [...document.querySelectorAll("#engines .engine")].map((a) => a.href));
   await t.pressText("Search all four");
@@ -579,7 +588,7 @@ scenario("search all four sends each tab to its engine", BOTH, { tabs: 4 }, asyn
   check("opener is cut before each tab leaves", tabs.length === 4 && tabs.every((x) => x.openerAtNav === true), tabs);
   eq("cards marked used", await t.page.evaluate(() => document.querySelectorAll("#engines .engine.used").length), 4);
 });
-scenario("search all four with some tabs blocked", BOTH, { tabs: 1 }, async (t) => {
+scenario("search all four with some tabs blocked", ["desktop"], { tabs: 1 }, async (t) => {
   await t.loadUrl();
   await t.pressText("Search all four");
   eq("cards marked used", await t.page.evaluate(() => document.querySelectorAll("#engines .engine.used").length), 1);
@@ -588,7 +597,7 @@ scenario("search all four with some tabs blocked", BOTH, { tabs: 1 }, async (t) 
   outcomeEvent(await t.events("search_outcome"), { outcome: "no", engine: "all", tried: 1, phone: t.profile === "phone" });
   check("a blocked engine is offered", await t.visible("#outcome .outcome-engine"));
 });
-scenario("search all four with every tab blocked", BOTH, { tabs: 0 }, async (t) => {
+scenario("search all four with every tab blocked", ["desktop"], { tabs: 0 }, async (t) => {
   await t.loadUrl();
   await t.pressText("Search all four");
   check("toast says they were blocked", /blocked/.test(await t.text("#toast")), await t.text("#toast"));
@@ -641,7 +650,7 @@ scenario("keyboard focus and announcements", BOTH, {}, async (t) => {
 });
 // "Search all four" does not ask how the tool was found, so the first engine
 // card click can come while the box is already open.
-scenario("first engine card click while the box is open", BOTH, {}, async (t) => {
+scenario("first engine card click while the box is open", ["desktop"], {}, async (t) => {
   await t.loadUrl();
   await t.pressText("Search all four");
   await t.away(5000);

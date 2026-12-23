@@ -1414,6 +1414,10 @@
       // file the engine links go to each engine's upload page, so a "search all"
       // there would open four pages that have not searched anything and still
       // want the file. That is a button that looks like it worked and did not.
+      // Not on phones either: iPhone Safari opens one new tab per tap, so it could
+      // only ever open Lens there (tested on a real iPhone 2026-12-22). The engine
+      // cards below are one tap each and work.
+      if (!ON_PHONE) {
       const allBar = el("div", { className: "toolbar" });
       const allBtn = el("button", { className: "primary", textContent: "Search all four" });
       allBtn.addEventListener("click", () => {
@@ -1442,6 +1446,7 @@
       allBar.append(el("span", { className: "allnote",
         textContent: "Opens four tabs. Allow pop-ups if asked." }));
       box.parentNode.insertBefore(allBar, box);
+      }
 
       for (const e of ENGINES) {
         const a = el("a", { className: "engine", href: e.byUrl(imageUrl), target: "_blank", rel: "noopener noreferrer" });
